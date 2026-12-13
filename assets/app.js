@@ -1,0 +1,334 @@
+/* Kinky Apothecary 2.0 — shared behaviour */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const naira = n => '₦' + n.toLocaleString('en-NG');
+const byHandle = h => PRODUCTS.find(p => p.handle === h);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tint = p => `--sc:${RITUALS[p.ritual].color};--sink:${RITUALS[p.ritual].ink}`;
+const FREE_SHIP = 50000;
+
+const HOW_TO = {
+  cleanse: 'Saturate hair with warm water. Work a small amount into the scalp with your fingertips, then let the suds run down the lengths. Rinse well and follow with a treatment.',
+  treat: 'After cleansing, apply generously in sections from root to tip. Cover with a plastic cap and sit under gentle heat for 20–30 minutes. Rinse with cool water.',
+  moisturise: 'On damp hair, work through in sections. Low-porosity hair needs less than you think; high-porosity hair can take more.',
+  seal: 'Use a small amount over your leave-in to lock in moisture. For scalp oils, part the hair and massage a few drops directly onto the scalp.',
+  style: 'Apply to soaking-wet or damp hair in small sections. Rake, shingle or twist, then leave to air-dry or diffuse. Don\'t touch until fully dry.',
+  body: 'Massage into clean, damp skin. Patch test first if you have sensitive skin.',
+  oils: 'Always dilute in a carrier oil (a few drops per tablespoon). Patch test first, and do not use undiluted or during pregnancy without advice.',
+  tools: 'Built to make washday gentler and faster.'
+};
+
+/* ---------- cart ---------- */
+const Cart = {
+  get(){ try { return JSON.parse(localStorage.getItem('ka-bag')) || []; } catch { return []; } },
+  set(items){ try { localStorage.setItem('ka-bag', JSON.stringify(items)); } catch {} renderBag(); },
+  add(handle, qty = 1, silent){
+    const items = this.get(); const it = items.find(i => i.h === handle);
+    it ? it.q += qty : items.push({ h: handle, q: qty });
+    this.set(items);
+    if (!silent) toast(`Added ${byHandle(handle).title} to your bag`);
+  },
+  qty(handle, d){
+    let items = this.get(); const it = items.find(i => i.h === handle); if (!it) return;
+    it.q += d; if (it.q < 1) items = items.filter(i => i.h !== handle); this.set(items);
+  },
+  remove(handle){ this.set(this.get().filter(i => i.h !== handle)); },
+  count(){ return this.get().reduce((a, i) => a + i.q, 0); },
+  total(){ return this.get().reduce((a, i) => a + (byHandle(i.h)?.price || 0) * i.q, 0); }
+};
+
+/* ---------- chrome ---------- */
+const ICON = {
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16M4 16h16"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+
+function chrome(){
+  const page = document.body.dataset.page;
+  const nav = [['shop.html','Shop','shop'],['index.html#ritual','The ritual','ritual'],['index.html#regimen','Build your regimen','regimen'],['salon.html','Salon','salon']];
+  document.body.insertAdjacentHTML('afterbegin', `
+  <div class="concept">A concept redesign of kinkyapothecary.com by Ifedubem Ezike. To buy, visit the <a href="https://www.kinkyapothecary.com/" target="_blank" rel="noopener">official store</a>.</div>
+  <header class="hdr"><div class="wrap">
+    <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
+    <nav class="nav" aria-label="Main">${nav.slice(0,2).map(([h,l,k])=>`<a href="${h}" ${k===page?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
+    <a class="logo" href="index.html" aria-label="Kinky Apothecary home" data-logo></a>
+    <div class="hdr-actions">
+      <nav class="nav" aria-label="Secondary">${nav.slice(2).map(([h,l,k])=>`<a href="${h}" ${k===page?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
+      <a class="icon-btn" href="shop.html#search" aria-label="Search products">${ICON.search}</a>
+      <button class="icon-btn" data-open-bag aria-label="Open bag">${ICON.bag}<span class="count" data-count></span></button>
+    </div>
+  </div></header>`);
+
+  document.body.insertAdjacentHTML('beforeend', `
+  <footer class="ftr"><div class="wrap">
+    <div class="ftr-grid">
+      <div><a class="logo" href="index.html" data-logo aria-label="Kinky Apothecary home"></a>
+        <p style="max-width:32ch;margin-top:20px">Good, clean products for kinky, coily and curly hair. By us, for us, from Lekki.</p></div>
+      <div><h4>Shop</h4><ul>${Object.entries(RITUALS).map(([k,r])=>`<li><a href="shop.html?r=${k}">${r.name}</a></li>`).join('')}</ul></div>
+      <div><h4>Kinky Apothecary</h4><ul><li><a href="salon.html">Salon services</a></li><li><a href="index.html#regimen">Build your regimen</a></li><li><a href="index.html#story">Our story</a></li><li><a href="https://www.instagram.com/kinkyapothecary/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://twitter.com/KinkyApothecary" target="_blank" rel="noopener">Twitter</a></li></ul></div>
+      <div><h4>Get washday notes</h4><p>One email a month: routines, restocks, salon slots.</p>
+        <form class="news" data-news><label class="sr" for="em">Email address</label><input id="em" type="email" required placeholder="Your email"><button class="btn btn-pink">Sign up</button></form>
+        <p style="margin-top:24px">Left Wing 3, First Floor, Plot 13, Block 12<br>Admiralty Way, Lekki Phase 1, Lagos<br><a href="https://wa.me/2348176945728">+234 817 694 5728</a> (call or WhatsApp)</p></div>
+    </div>
+    <div class="ftr-base"><span>Concept redesign by Ifedubem Ezike. Brand, logo, imagery and products belong to Kinky Apothecary.</span><span>Prices shown in naira as listed on the official store.</span></div>
+  </div></footer>
+  <div class="scrim" data-scrim></div>
+  <aside class="drawer" aria-label="Your bag" aria-hidden="true" data-drawer>
+    <div class="drawer-head"><h2>Your bag</h2><button class="icon-btn" data-close aria-label="Close bag">${ICON.x}</button></div>
+    <div class="ship" data-ship></div>
+    <div class="lines" data-lines></div>
+    <div class="drawer-foot" data-foot></div>
+  </aside>
+  <div class="modal" data-modal role="dialog" aria-modal="true" aria-label="Product preview"></div>
+  <div class="toast" role="status" data-toast></div>`);
+
+  fetch('assets/logo.svg').then(r => r.text()).then(svg => $$('[data-logo]').forEach(el => el.innerHTML = svg));
+
+  const mb = $('.menu-btn');
+  mb.onclick = () => { const n = $('.hdr .nav'); n.classList.toggle('open'); n.innerHTML = nav.map(([h,l])=>`<a href="${h}">${l}</a>`).join(''); mb.setAttribute('aria-expanded', n.classList.contains('open')); };
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-add],[data-open-bag],[data-close],[data-scrim],[data-quick],[data-qty],[data-rm],[data-checkout]');
+    if (!t) return;
+    if (t.dataset.add) { Cart.add(t.dataset.add, +(t.dataset.n || 1)); closeModal(); openBag(); }
+    if (t.hasAttribute('data-open-bag')) openBag();
+    if (t.hasAttribute('data-close') || t.hasAttribute('data-scrim')) { closeBag(); closeModal(); }
+    if (t.dataset.quick) quickView(t.dataset.quick);
+    if (t.dataset.qty) Cart.qty(t.dataset.qty, +t.dataset.d);
+    if (t.dataset.rm) Cart.remove(t.dataset.rm);
+    if (t.hasAttribute('data-checkout')) checkout();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBag(); closeModal(); } });
+  $('[data-news]').onsubmit = e => { e.preventDefault(); e.target.reset(); toast('You\'re on the list for washday notes'); };
+  renderBag();
+}
+
+function openBag(){ $('[data-drawer]').classList.add('on'); $('[data-drawer]').setAttribute('aria-hidden','false'); $('[data-scrim]').classList.add('on'); $('[data-drawer] [data-close]').focus(); }
+function closeBag(){ $('[data-drawer]')?.classList.remove('on'); $('[data-drawer]')?.setAttribute('aria-hidden','true'); if (!$('[data-modal].on')) $('[data-scrim]')?.classList.remove('on'); }
+function closeModal(){ const m = $('[data-modal]'); if (!m) return; m.classList.remove('on'); if (!$('[data-drawer].on')) $('[data-scrim]').classList.remove('on'); }
+
+function renderBag(){
+  const items = Cart.get(), total = Cart.total(), c = Cart.count();
+  $$('[data-count]').forEach(el => el.textContent = c || '');
+  const lines = $('[data-lines]'); if (!lines) return;
+  const left = FREE_SHIP - total;
+  $('[data-ship]').innerHTML = total === 0 ? 'Free Lagos delivery on orders over ' + naira(FREE_SHIP) + '.'
+    : left > 0 ? `You're <b>${naira(left)}</b> away from free Lagos delivery.<div class="ship-bar"><i style="width:${Math.min(100,total/FREE_SHIP*100)}%"></i></div>`
+    : `You've unlocked free Lagos delivery.<div class="ship-bar"><i style="width:100%"></i></div>`;
+  lines.innerHTML = items.length ? items.map(i => { const p = byHandle(i.h); if (!p) return ''; return `
+    <div class="line" style="${tint(p)}">
+      <div class="im"><img src="${p.img}" alt=""></div>
+      <div><h4>${esc(p.title)}</h4><small>${esc(p.brand)} · ${RITUALS[p.ritual].name}</small>
+        <div class="qty"><button data-qty="${p.handle}" data-d="-1" aria-label="Decrease quantity">−</button><span>${i.q}</span><button data-qty="${p.handle}" data-d="1" aria-label="Increase quantity">+</button></div>
+        <button class="rm" data-rm="${p.handle}">Remove</button></div>
+      <div class="price">${naira(p.price * i.q)}</div>
+    </div>`; }).join('')
+    : `<div class="empty"><h3 style="font-size:28px">Your bag is empty</h3><p>Start with the step your hair needs most.</p><a class="btn btn-ink" href="shop.html">Shop the ritual</a></div>`;
+  $('[data-foot]').innerHTML = items.length ? `<div class="total"><span>Subtotal</span><span>${naira(total)}</span></div><button class="btn btn-pink" data-checkout>Check out</button>` : '';
+}
+
+function checkout(){
+  const m = $('[data-modal]');
+  m.innerHTML = `<div class="modal-card" style="grid-template-columns:1fr;max-width:520px"><div class="info">
+    <button class="icon-btn x" data-close aria-label="Close">${ICON.x}</button>
+    <h3 style="font-size:34px;margin-bottom:12px">This is a concept</h3>
+    <p style="color:var(--muted)">Checkout isn't live on this redesign, and nothing has been charged. Your bag totals <b>${naira(Cart.total())}</b>. To place a real order, shop on the official Kinky Apothecary store.</p>
+    <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a class="btn btn-pink" href="https://www.kinkyapothecary.com/" target="_blank" rel="noopener">Go to the official store</a><button class="btn btn-ghost" data-close>Keep browsing</button></div>
+  </div></div>`;
+  closeBag(); m.classList.add('on'); $('[data-scrim]').classList.add('on');
+}
+
+let toastT;
+function toast(msg){ const t = $('[data-toast]'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- product UI ---------- */
+function card(p){
+  return `<article class="card" style="${tint(p)}">
+    <div class="card-top"><a class="card-media" href="product.html?p=${p.handle}" aria-label="${esc(p.title)}">
+      <img src="${p.img}" alt="" loading="lazy">
+      ${p.inStock ? (BESTSELLERS.includes(p.handle) ? '<span class="tag">Bestseller</span>' : '') : '<span class="tag out">Sold out</span>'}
+    </a>
+    ${p.inStock ? `<button class="quick" data-quick="${p.handle}" aria-label="Quick add ${esc(p.title)}">+</button>` : ''}</div>
+    <div class="card-body"><span class="card-brand">${esc(p.brand)}</span>
+      <a class="card-title" href="product.html?p=${p.handle}">${esc(p.title)}</a>
+      <span class="price">${naira(p.price)}</span></div>
+  </article>`;
+}
+
+function quickView(h){
+  const p = byHandle(h), r = RITUALS[p.ritual], m = $('[data-modal]');
+  m.innerHTML = `<div class="modal-card" style="${tint(p)}">
+    <div class="media"><img src="${p.img}" alt="${esc(p.title)}"></div>
+    <div class="info"><button class="icon-btn x" data-close aria-label="Close">${ICON.x}</button>
+      <span class="card-brand">${esc(p.brand)}</span>
+      <h3 style="font-size:32px;margin:6px 0 10px">${esc(p.title)}</h3>
+      <div class="price" style="font-size:20px">${naira(p.price)}</div>
+      <p style="color:var(--muted)">${esc(p.desc)}</p>
+      <p style="font-size:14px"><b>Ritual step:</b> ${r.step ? r.step + '. ' : ''}${r.name}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="btn btn-pink" data-add="${p.handle}">Add to bag · ${naira(p.price)}</button><a class="btn btn-ghost" href="product.html?p=${p.handle}">See full details</a></div>
+    </div></div>`;
+  m.classList.add('on'); $('[data-scrim]').classList.add('on'); $('[data-modal] [data-close]').focus();
+}
+
+/* ---------- home ---------- */
+function home(){
+  $('#hero-panels').innerHTML = [IMG.lime, IMG.orange, IMG.yellow].map((src,i)=>`<figure><img src="${src}" alt="${['Woman with a full afro against a lime backdrop','Woman with a short afro in orange','Woman in yellow with her hair in a puff'][i]}"></figure>`).join('');
+  const steps = Object.entries(RITUALS).filter(([,r]) => r.step);
+  $('#ritual-track').innerHTML = steps.map(([k,r]) => {
+    const ps = PRODUCTS.filter(p => p.ritual === k && p.inStock).slice(0,3);
+    return `<a class="step" href="shop.html?r=${k}" style="--sc:${r.color};--sink:${r.ink}">
+      <span class="n">${r.step}</span><h3>${r.name}</h3><p>${r.line}</p>
+      <div class="thumbs">${ps.map(p=>`<img src="${p.img}" alt="">`).join('')}</div>
+      <span class="go">Shop ${r.name.toLowerCase()} (${PRODUCTS.filter(p=>p.ritual===k).length})</span></a>`;
+  }).join('');
+  $('#best').innerHTML = BESTSELLERS.map(byHandle).map(card).join('');
+  const brands = [...new Set(PRODUCTS.map(p => p.brand))];
+  $('#brands').innerHTML = brands.map(b => `<a href="shop.html?b=${encodeURIComponent(b)}">${esc(b)}</a>`).join('');
+  quiz();
+}
+
+/* ---------- regimen quiz ---------- */
+const QUIZ = [
+  { k:'por', q:'How does your hair take in water?', o:[
+    ['low','It resists it','Water beads up and it takes ages to dry'],
+    ['high','It drinks it fast','Soaks up quickly, dries just as fast'],
+    ['normal','Somewhere in between','Takes water easily and holds it'],
+    ['unsure','I\'m not sure yet','We\'ll keep it gentle and balanced']]},
+  { k:'concern', q:'What is your hair asking for most?', o:[
+    ['dry','More moisture','Feels dry by day two'],
+    ['break','Less breakage','Shedding, snapping, thin ends'],
+    ['define','Definition','Coils that clump and hold'],
+    ['scalp','A happier scalp','Itch, flakes or slow growth']]},
+  { k:'wear', q:'How do you wear it most days?', o:[
+    ['wng','Wash and go','Defined coils, straight from washday'],
+    ['twist','Twists and twist-outs','Two-strands, flat twists, bantu knots'],
+    ['protect','Protective styles','Braids, cornrows, wigs'],
+    ['fro','Out and picked','A big, proud afro']]},
+  { k:'time', q:'How long is a typical washday?', o:[
+    ['short','Under an hour','I need it quick'],
+    ['mid','A couple of hours','Some pampering, not all day'],
+    ['long','The whole afternoon','Washday is self-care day']]}
+];
+
+function buildRegimen(a){
+  const pick = {};
+  pick.cleanse = a.concern === 'scalp' ? 'moisture-rich-shampoo' : a.time === 'short' || a.por === 'low' ? 'coconut-cowash' : 'rose-water-shampoo';
+  pick.treat = a.concern === 'break' ? 'algae-chebe-mask' : a.por === 'high' ? 'repairx-masque' : 'honey-miracle-mask';
+  pick.moisturise = a.por === 'low' ? 'aloe-water-elixir' : a.por === 'high' ? 'butter-cream' : 'green-tea-leave-in';
+  pick.seal = a.concern === 'scalp' ? 'rosemary-mint-oil' : a.por === 'low' ? 'rosemary-mint-light' : a.por === 'high' ? 'almond-jai' : 'tgin-jbco-serum';
+  pick.style = { wng: a.concern === 'define' ? 'pop-lock' : 'curl-maker', twist: 'twisting-souffle', protect: 'smooth-hold-edge', fro: 'shea-coco-cream' }[a.wear];
+  const name = { low:'Lightweight', high:'Rich repair', normal:'Balanced', unsure:'Gentle start' }[a.por];
+  const why = { dry:'built around water-first layers', break:'built to strengthen and reduce snapping', define:'built for clumped, glossy definition', scalp:'built with a scalp-first focus' }[a.concern];
+  const extra = a.concern === 'break' ? 'detangler-brush' : a.concern === 'scalp' ? 'tea-tree-eo' : null;
+  return { name: `The ${name} Regimen`, why, list: Object.entries(pick), extra };
+}
+
+function quiz(){
+  const el = $('#quiz'); if (!el) return;
+  let i = 0; const ans = {};
+  const draw = () => {
+    const prog = `<div class="quiz-progress" aria-hidden="true">${QUIZ.map((_,n)=>`<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (i < QUIZ.length) {
+      const s = QUIZ[i];
+      $('#quiz-prog').innerHTML = prog + `<p style="color:var(--muted);margin:0">Question ${i+1} of ${QUIZ.length}</p>`;
+      el.innerHTML = `<div class="q"><h3>${s.q}</h3><div class="opts" role="group" aria-label="${s.q}">${s.o.map(([v,l,d])=>`<button class="opt" data-v="${v}" aria-pressed="${ans[s.k]===v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+        <div class="quiz-nav">${i ? '<button class="btn btn-ghost" data-back>Back</button>' : '<span></span>'}</div></div>`;
+      $$('.opt', el).forEach(b => b.onclick = () => { ans[s.k] = b.dataset.v; i++; draw(); });
+      $('[data-back]', el)?.addEventListener('click', () => { i--; draw(); });
+    } else {
+      const r = buildRegimen(ans);
+      const handles = r.list.map(([,h]) => h).concat(r.extra ? [r.extra] : []);
+      const total = handles.reduce((a,h) => a + byHandle(h).price, 0);
+      $('#quiz-prog').innerHTML = prog + `<p style="color:var(--muted);margin:0">Your regimen is ready.</p>`;
+      el.innerHTML = `<div class="q"><h3>${r.name}</h3><p style="color:var(--muted);margin:-12px 0 20px">Five steps, ${r.why}.</p>
+        <div class="regimen">${handles.map((h,n) => { const p = byHandle(h); return `<div class="reg-item" style="${tint(p)}">
+          <span class="s">${n < 5 ? n+1 : '+'}</span><a class="im" href="product.html?p=${h}"><img src="${p.img}" alt=""></a>
+          <div><small>${RITUALS[p.ritual].name}</small><br><a class="card-title" href="product.html?p=${h}">${esc(p.title)}</a></div><span class="price">${naira(p.price)}</span></div>`; }).join('')}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pink" data-all>Add all ${handles.length} to bag · ${naira(total)}</button><button class="btn btn-ghost" data-redo>Start again</button></div></div>`;
+      $('[data-all]', el).onclick = () => { handles.forEach(h => Cart.add(h, 1, true)); toast('Your regimen is in your bag'); openBag(); };
+      $('[data-redo]', el).onclick = () => { i = 0; Object.keys(ans).forEach(k => delete ans[k]); draw(); };
+    }
+  };
+  draw();
+}
+
+/* ---------- shop ---------- */
+function shop(){
+  const q = new URLSearchParams(location.search);
+  const state = { r: q.get('r') || 'all', b: q.get('b') || '', s: 'featured', text: '', stock: false };
+  $('#chips').innerHTML = `<button class="chip" data-r="all">Everything</button>` + Object.entries(RITUALS).map(([k,r]) => `<button class="chip" data-r="${k}" style="--sc:${r.color}"><i></i>${r.step ? r.step + '. ' : ''}${r.name}</button>`).join('');
+  const brands = [...new Set(PRODUCTS.map(p => p.brand))].sort();
+  $('#brand').innerHTML = `<option value="">All brands</option>` + brands.map(b => `<option ${b===state.b?'selected':''}>${esc(b)}</option>`).join('');
+  const draw = () => {
+    $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.r === state.r));
+    let list = PRODUCTS.filter(p => (state.r === 'all' || p.ritual === state.r) && (!state.b || p.brand === state.b) && (!state.stock || p.inStock)
+      && (!state.text || (p.title + ' ' + p.brand + ' ' + p.desc).toLowerCase().includes(state.text)));
+    if (state.s === 'low') list.sort((a,b) => a.price - b.price);
+    if (state.s === 'high') list.sort((a,b) => b.price - a.price);
+    if (state.s === 'featured') list.sort((a,b) => (b.inStock - a.inStock) || (BESTSELLERS.includes(b.handle) - BESTSELLERS.includes(a.handle)));
+    const r = RITUALS[state.r];
+    $('#banner').innerHTML = r ? `<div class="ritual-banner" style="--sc:${r.color};--sink:${r.ink}"><div>${r.step ? `<span>Step ${r.step} of 5</span>` : ''}<h2>${r.name}</h2></div><p style="margin:0;max-width:40ch">${r.line} ${HOW_TO[state.r]}</p></div>` : '';
+    $('#count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
+    $('#results').innerHTML = list.length ? list.map(card).join('')
+      : `<div class="empty" style="grid-column:1/-1"><h3 style="font-size:28px">Nothing matches that yet</h3><p>Try another step or clear your search.</p><button class="btn btn-ink" id="clear">Clear filters</button></div>`;
+    $('#clear')?.addEventListener('click', () => { Object.assign(state, { r:'all', b:'', text:'', stock:false }); $('#search').value=''; $('#brand').value=''; $('#stock').checked=false; draw(); });
+    const u = new URLSearchParams(); if (state.r !== 'all') u.set('r', state.r); if (state.b) u.set('b', state.b);
+    history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u : '') + location.hash);
+  };
+  $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (c) { state.r = c.dataset.r; draw(); } };
+  $('#brand').onchange = e => { state.b = e.target.value; draw(); };
+  $('#sort').onchange = e => { state.s = e.target.value; draw(); };
+  $('#stock').onchange = e => { state.stock = e.target.checked; draw(); };
+  $('#search').oninput = e => { state.text = e.target.value.trim().toLowerCase(); draw(); };
+  if (location.hash === '#search') setTimeout(() => $('#search').focus(), 50);
+  draw();
+}
+
+/* ---------- product ---------- */
+function product(){
+  const p = byHandle(new URLSearchParams(location.search).get('p')) || byHandle('whipped-batter');
+  const r = RITUALS[p.ritual];
+  document.title = `${p.title} | Kinky Apothecary`;
+  const steps = Object.entries(RITUALS).filter(([,x]) => x.step);
+  const pairs = steps.filter(([k]) => k !== p.ritual).map(([k]) => PRODUCTS.find(x => x.ritual === k && x.inStock && x.handle !== p.handle)).filter(Boolean).slice(0,4);
+  const more = PRODUCTS.filter(x => x.ritual === p.ritual && x.handle !== p.handle).slice(0,4);
+  let n = 1;
+  $('#pdp').innerHTML = `
+  <p class="crumbs"><a href="shop.html">Shop</a> / <a href="shop.html?r=${p.ritual}">${r.name}</a> / ${esc(p.title)}</p>
+  <div class="pdp" style="${tint(p)}">
+    <div class="pdp-media"><img src="${p.img}" alt="${esc(p.title)}">${p.inStock ? '' : '<span class="tag out">Sold out</span>'}</div>
+    <div>
+      <span class="brand">${esc(p.brand)}</span>
+      <h1 class="display">${esc(p.title)}</h1>
+      ${r.step ? `<div class="where" aria-label="Where this sits in your washday">${steps.map(([k,x]) => `<span class="${k===p.ritual?'on':''}" style="--sc:${x.color};--sink:${x.ink}">${x.step}. ${x.name}</span>`).join('')}</div>` : ''}
+      <p style="font-size:19px">${esc(p.desc)}</p>
+      <div class="price">${naira(p.price)}</div>
+      ${p.inStock ? `<div class="buy"><div class="qty"><button data-n="-1" aria-label="Decrease quantity">−</button><span id="n">1</span><button data-n="1" aria-label="Increase quantity">+</button></div><button class="btn btn-pink" id="add">Add to bag · ${naira(p.price)}</button></div>`
+        : `<div class="buy"><button class="btn btn-ink" id="notify">Email me when it's back</button></div>`}
+      <div class="assure"><div>Free Lagos delivery over ${naira(FREE_SHIP)}</div><div>Need advice? <a href="https://wa.me/2348176945728">WhatsApp our stylists</a></div></div>
+      <details open><summary>How to use</summary><p>${HOW_TO[p.ritual]}</p></details>
+      <details><summary>Who it's for</summary><p>Made for kinky, coily and curly textures, 4A to 4C. ${p.ritual === 'seal' ? 'Low-porosity hair: use sparingly and on damp hair.' : 'Start small and build up.'}</p></details>
+      <details><summary>Delivery and returns</summary><p>Delivery across Lagos and nationwide. Delivery times, fees and the returns policy are confirmed at checkout.</p></details>
+    </div>
+  </div>`;
+  $$('[data-n]').forEach(b => b.onclick = () => { n = Math.max(1, n + +b.dataset.n); $('#n').textContent = n; $('#add').textContent = `Add to bag · ${naira(p.price * n)}`; });
+  $('#add')?.addEventListener('click', () => { Cart.add(p.handle, n); openBag(); });
+  $('#notify')?.addEventListener('click', e => { e.target.textContent = 'We\'ll email you when it\'s back'; e.target.disabled = true; });
+  $('#pairs').innerHTML = pairs.map(card).join('');
+  $('#more').innerHTML = more.map(card).join('');
+  $('#more-title').textContent = `More for ${r.name.toLowerCase()}`;
+}
+
+/* ---------- salon ---------- */
+function salon(){
+  $('#services').innerHTML = SERVICES.map(g => `<div class="svc-group"><h2>${g.group}</h2>${g.items.map(([t,d,p,dur]) => `
+    <div class="svc"><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div><span class="price">${naira(p)}</span>
+    <a class="btn btn-ink" href="https://wa.me/2348176945728?text=${encodeURIComponent('Hi Kinky Apothecary, I would like to book: ' + t)}" target="_blank" rel="noopener">Book on WhatsApp</a></div>`).join('')}</div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  chrome();
+  ({ home, shop, product, salon })[document.body.dataset.page]?.();
+});

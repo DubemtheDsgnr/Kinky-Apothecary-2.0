@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop the ritual | Kinky Apothecary</title>
+<meta name="theme-color" content="#EF4D92">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body data-page="shop">
+<main>
+  <section class="shop-hero"><div class="wrap">
+    <h1 class="display">Shop the ritual.</h1>
+    <p class="lede">Hair, skin and body care for kinky, coily and curly textures, sorted by the step it belongs to.</p>
+  </div></section>
+  <div class="toolbar"><div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Filter by ritual step"></div>
+  </div></div>
+  <div class="wrap">
+    <div id="banner"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px">
+      <span class="result-count" id="count" aria-live="polite"></span>
+      <div class="tools-right" style="flex-wrap:wrap">
+        <label class="sr" for="search">Search products</label><input class="field" id="search" type="search" placeholder="Search products">
+        <label class="sr" for="brand">Brand</label><select class="field" id="brand"></select>
+        <label class="sr" for="sort">Sort</label><select class="field" id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="stock"> In stock only</label>
+      </div>
+    </div>
+    <div class="grid" id="results" style="padding-bottom:120px"></div>
+  </div>
+</main>
+</body>
+</html>
