@@ -174,8 +174,9 @@ function quickView(h){
 
 /* ---------- home ---------- */
 function home(){
-  $('#hero-panels').innerHTML = [IMG.lime, IMG.orange, IMG.yellow].map((src,i)=>`<figure><img src="${src}" alt="${['Woman with a full afro against a lime backdrop','Woman with a short afro in orange','Woman in yellow with her hair in a puff'][i]}"></figure>`).join('');
+  heroFilm();
   heroMotion();
+  howReveal();
   const steps = Object.entries(RITUALS).filter(([,r]) => r.step);
   $('#ritual-track').innerHTML = steps.map(([k,r]) => {
     const ps = PRODUCTS.filter(p => p.ritual === k && p.inStock).slice(0,3);
@@ -193,15 +194,80 @@ function home(){
 function heroMotion(){
   const hero = $('.hero'); if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let raf;
-  const set = (k, v) => hero.style.setProperty(k, v);
   addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-    const y = Math.min(scrollY, hero.offsetHeight); set('--py', (Math.min(y * .06, 40)).toFixed(1));
+    hero.style.setProperty('--py', Math.min(scrollY * .06, 40).toFixed(1));
   }); }, { passive: true });
-  if (matchMedia('(pointer: fine)').matches) {
-    hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect();
-      set('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); set('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
-    hero.addEventListener('pointerleave', () => { set('--mx', 0); set('--my', 0); });
-  }
+}
+
+/* Hero film: opens on the whole group, then the camera visits each hairstyle */
+function heroFilm(){
+  const stage = $('#stage'), cam = $('#cam'), img = $('img', cam); if (!stage) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const IW = 1518, IH = 913;
+  const shots = [{ wide: true, name: 'Everyone' }, ...HERO_LOOKS];
+  let W, H, base, cur = 0, playing = !reduce, timer, first = true;
+  const segs = $('#reel-segs');
+  segs.innerHTML = shots.map((s, i) => `<button class="seg" data-i="${i}" aria-label="${i ? 'Look ' + i + ': ' + esc(s.name) : 'Show everyone'}"><i></i></button>`).join('');
+
+  const measure = () => { W = stage.clientWidth; H = stage.clientHeight; base = Math.max(W / IW, H / IH);
+    cam.style.width = IW * base + 'px'; cam.style.height = IH * base + 'px'; };
+  const frame = (fx, fy, z, tx, ty) => {
+    const cw = IW * base * z, ch = IH * base * z;
+    let x = tx - fx * cw, y = ty - fy * ch;
+    x = Math.min(0, Math.max(W - cw, x)); y = Math.min(0, Math.max(H - ch, y));
+    return `translate3d(${x}px,${y}px,0) scale(${z})`;
+  };
+  const target = s => {
+    const narrow = W < 760;
+    if (s.wide) return frame(narrow ? .49 : .5, narrow ? .4 : .45, 1, W / 2, H * (narrow ? .4 : .45));
+    return frame(s.fx, s.fy, narrow ? 2.1 : 2.5, W * (narrow ? .5 : .6), H * (narrow ? .42 : .4));
+  };
+  const look = $('#look');
+  const caption = s => {
+    if (s.wide) { look.classList.remove('on'); return; }
+    const ps = s.shop.map(byHandle).filter(Boolean);
+    look.innerHTML = `<span class="look-n">Look ${shots.indexOf(s)} of ${HERO_LOOKS.length}</span><h2>${esc(s.name)}</h2>
+      <div class="look-shop">${ps.map(p => `<a href="product.html?p=${p.handle}" style="${tint(p)}"><img src="${p.img}" alt=""><span>${esc(p.title)}</span></a>`).join('')}</div>`;
+    look.classList.remove('on'); look.offsetWidth; look.classList.add('on');
+  };
+  const go = (i, dur) => {
+    cur = i; const s = shots[i];
+    cam.style.transitionDuration = (dur ?? (s.wide ? 2.4 : 2)) + 's';
+    cam.style.transform = target(s);
+    caption(s);
+    $$('.seg', segs).forEach((b, n) => { b.classList.toggle('done', n < i); b.classList.toggle('now', n === i); b.style.setProperty('--hold', hold(s) + 's'); });
+    clearTimeout(timer);
+    if (playing) timer = setTimeout(() => go((i + 1) % shots.length), hold(s) * 1000);
+  };
+  const hold = s => s.wide ? (first ? 5.5 : 4.5) : 4.6;
+
+  measure();
+  // opening shot: start pushed in and dark, then pull out to reveal the whole group
+  cam.style.transitionDuration = '0s';
+  cam.style.transform = frame(.5, .42, 1.45, W / 2, H * .45);
+  stage.classList.add('opening');
+  const start = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    stage.classList.remove('opening'); go(0, reduce ? 0 : 3.2); first = false;
+  }));
+  img.complete ? start() : (img.onload = start, img.onerror = start);
+
+  $('#reel-toggle').onclick = () => {
+    playing = !playing; stage.parentElement.classList.toggle('reel-paused', !playing);
+    $('#reel-icon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z');
+    $('#reel-toggle').setAttribute('aria-label', playing ? 'Pause hero film' : 'Play hero film');
+    playing ? go(cur) : clearTimeout(timer);
+  };
+  if (reduce) { playing = false; stage.parentElement.classList.add('reel-paused'); $('#reel-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#reel-toggle').setAttribute('aria-label', 'Play hero film'); }
+  segs.onclick = e => { const b = e.target.closest('.seg'); if (b) go(+b.dataset.i); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else if (playing) go(cur); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); cam.style.transitionDuration = '0s'; cam.style.transform = target(shots[cur]); }, 120); });
+}
+
+function howReveal(){
+  const how = $('#how'); if (!how) return;
+  if (!('IntersectionObserver' in window)) return how.classList.add('in');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { how.classList.add('in'); io.disconnect(); } }), { threshold: .3 });
+  io.observe(how);
 }
 
 /* ---------- regimen quiz ---------- */

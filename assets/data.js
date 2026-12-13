@@ -129,3 +129,13 @@ const FILM = [
   { img: 'https://www.kinkyapothecary.com/cdn/shop/files/introduction_1024x1024.png?v=1614333816', pos:'center', kx:'2%', ky:'-1%', tag:'KA 2.0', text:'Rebuilt around you: regimens, quizzes and online consultations.' },
   { img: CDN+'files/slide_06.jpg', pos:'center 25%', kx:'0%', ky:'-3%', tag:'Lekki, Lagos', text:'By us, for us. Welcome to our world.' }
 ];
+
+/* Hero film: focus points on the cloud group photo (fractions of the image) */
+const HERO_LOOKS = [
+  { fx:.282, fy:.31, name:'Long, defined curls', shop:['curl-maker','fresh-to-def'] },
+  { fx:.393, fy:.45, name:'Double puffs', shop:['pom-edge-gel','shea-coco-cream'] },
+  { fx:.480, fy:.255, name:'The big afro', shop:['butter-cream','almond-jai'] },
+  { fx:.584, fy:.345, name:'Sleek and stretched', shop:['wax-stick','smooth-hold-edge'] },
+  { fx:.630, fy:.395, name:'Blown-out volume', shop:['rosemary-mint-oil','green-tea-leave-in'] },
+  { fx:.704, fy:.28, name:'Short, rounded afro', shop:['mousse-def','aloe-water-elixir'] }
+];
