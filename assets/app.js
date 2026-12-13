@@ -47,7 +47,7 @@ const ICON = {
 
 function chrome(){
   const page = document.body.dataset.page;
-  const nav = [['shop.html','Shop','shop'],['index.html#ritual','The ritual','ritual'],['index.html#regimen','Build your regimen','regimen'],['salon.html','Salon','salon']];
+  const nav = [['shop.html','Shop','shop'],['about.html','Our story','about'],['index.html#regimen','Build your regimen','regimen'],['salon.html','Salon','salon']];
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="concept">A concept redesign of kinkyapothecary.com by Ifedubem Ezike. To buy, visit the <a href="https://www.kinkyapothecary.com/" target="_blank" rel="noopener">official store</a>.</div>
   <header class="hdr"><div class="wrap">
@@ -67,7 +67,7 @@ function chrome(){
       <div><a class="logo" href="index.html" data-logo aria-label="Kinky Apothecary home"></a>
         <p style="max-width:32ch;margin-top:20px">Good, clean products for kinky, coily and curly hair. By us, for us, from Lekki.</p></div>
       <div><h4>Shop</h4><ul>${Object.entries(RITUALS).map(([k,r])=>`<li><a href="shop.html?r=${k}">${r.name}</a></li>`).join('')}</ul></div>
-      <div><h4>Kinky Apothecary</h4><ul><li><a href="salon.html">Salon services</a></li><li><a href="index.html#regimen">Build your regimen</a></li><li><a href="index.html#story">Our story</a></li><li><a href="https://www.instagram.com/kinkyapothecary/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://twitter.com/KinkyApothecary" target="_blank" rel="noopener">Twitter</a></li></ul></div>
+      <div><h4>Kinky Apothecary</h4><ul><li><a href="salon.html">Salon services</a></li><li><a href="index.html#regimen">Build your regimen</a></li><li><a href="about.html">Our story</a></li><li><a href="https://www.instagram.com/kinkyapothecary/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://twitter.com/KinkyApothecary" target="_blank" rel="noopener">Twitter</a></li></ul></div>
       <div><h4>Get washday notes</h4><p>One email a month: routines, restocks, salon slots.</p>
         <form class="news" data-news><label class="sr" for="em">Email address</label><input id="em" type="email" required placeholder="Your email"><button class="btn btn-pink">Sign up</button></form>
         <p style="margin-top:24px">Left Wing 3, First Floor, Plot 13, Block 12<br>Admiralty Way, Lekki Phase 1, Lagos<br><a href="https://wa.me/2348176945728">+234 817 694 5728</a> (call or WhatsApp)</p></div>
@@ -336,6 +336,49 @@ function product(){
   $('#more-title').textContent = `More for ${r.name.toLowerCase()}`;
 }
 
+/* ---------- about: story film ---------- */
+function about(){
+  const film = $('#film'); if (!film) return;
+  if (ABOUT_VIDEO.youtube || ABOUT_VIDEO.mp4) {
+    film.innerHTML = ABOUT_VIDEO.youtube
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ABOUT_VIDEO.youtube)}?rel=0" title="Kinky Apothecary: our story" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : `<video src="${ABOUT_VIDEO.mp4}" controls playsinline preload="metadata" poster="${FILM[0].img}"></video>`;
+    film.classList.add('real'); return;
+  }
+  const SCENE = 8000, TOTAL = SCENE * FILM.length;
+  $('#film-stage').innerHTML = FILM.map((s, i) => `<div class="scene" style="--kx:${s.kx};--ky:${s.ky}"><img src="${s.img}" alt="" style="object-position:${s.pos}" ${i ? 'loading="lazy"' : ''}></div>`).join('');
+  $('#film-chapters').innerHTML = FILM.map((s, i) => `<button class="chap" data-i="${i}" aria-label="Chapter ${i+1}: ${esc(s.tag)}"><i></i></button>`).join('');
+  const scenes = $$('.scene', film), chaps = $$('.chap', film), cap = $('#film-caption');
+  let t = 0, playing = false, last = 0, cur = -1, raf;
+  const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const show = i => {
+    if (i === cur) return; cur = i;
+    scenes.forEach((s, n) => { s.classList.toggle('on', n === i); if (n === i) { const im = s.firstElementChild; im.style.animation = 'none'; im.offsetWidth; im.style.animation = ''; } });
+    cap.innerHTML = `<span class="cap-tag">${esc(FILM[i].tag)}</span><p>${esc(FILM[i].text)}</p>`;
+    cap.classList.remove('in'); cap.offsetWidth; cap.classList.add('in');
+  };
+  const paint = () => {
+    const i = Math.min(FILM.length - 1, Math.floor(t / SCENE)); show(i);
+    chaps.forEach((c, n) => c.firstElementChild.style.width = (n < i ? 100 : n > i ? 0 : (t - i * SCENE) / SCENE * 100) + '%');
+    $('#film-time').textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
+  };
+  const tick = now => { if (!playing) return; t += now - last; last = now;
+    if (t >= TOTAL) { t = TOTAL; paint(); pause(); film.classList.add('ended'); $('#film-big span').innerHTML = 'Watch again'; return; }
+    paint(); raf = requestAnimationFrame(tick); };
+  const play = () => { if (t >= TOTAL) t = 0; playing = true; film.classList.add('playing'); film.classList.remove('paused', 'ended');
+    $('#film-icon').setAttribute('d', 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'); $('#film-toggle').setAttribute('aria-label', 'Pause');
+    last = performance.now(); raf = requestAnimationFrame(tick); };
+  const pause = () => { playing = false; cancelAnimationFrame(raf); film.classList.add('paused');
+    $('#film-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#film-toggle').setAttribute('aria-label', 'Play'); };
+  const toggle = () => playing ? pause() : play();
+  $('#film-big').onclick = () => { play(); film.focus(); };
+  $('#film-toggle').onclick = toggle;
+  $('#film-stage').onclick = toggle;
+  chaps.forEach(c => c.onclick = () => { t = +c.dataset.i * SCENE + 1; cur = -1; paint(); if (!playing) play(); });
+  film.addEventListener('keydown', e => { if (e.key === ' ' && e.target === film) { e.preventDefault(); toggle(); } });
+  film.classList.add('paused'); paint();
+}
+
 /* ---------- salon ---------- */
 function salon(){
   $('#services').innerHTML = SERVICES.map(g => `<div class="svc-group"><h2>${g.group}</h2>${g.items.map(([t,d,p,dur]) => `
@@ -345,5 +388,5 @@ function salon(){
 
 document.addEventListener('DOMContentLoaded', () => {
   chrome();
-  ({ home, shop, product, salon })[document.body.dataset.page]?.();
+  ({ home, shop, product, salon, about })[document.body.dataset.page]?.();
 });

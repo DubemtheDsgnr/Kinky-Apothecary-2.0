@@ -334,3 +334,52 @@ details p,details ol{color:var(--muted);margin:12px 0 0}
 .visit dl{margin:0;display:grid;gap:18px}
 .visit dt{font-weight:700}
 .visit dd{margin:2px 0 0}
+
+/* about page */
+.about-hero{padding:72px 0 48px}
+.about-hero h1{font-size:clamp(64px,11vw,168px)}
+.film-sec{padding-bottom:clamp(72px,10vw,140px)}
+.film{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:var(--ink);color:#fff;outline:none}
+.film:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.film.real iframe,.film.real video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.film-stage{position:absolute;inset:0;cursor:pointer}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.scene.on{opacity:1}
+.scene img{width:100%;height:100%;object-fit:cover;animation:kb 8.6s linear both}
+.film.paused .scene img{animation-play-state:paused}
+@keyframes kb{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.16) translate(var(--kx),var(--ky))}}
+.film::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(36,16,26,.85),rgba(36,16,26,.1) 45%,transparent 70%)}
+.film-caption{position:absolute;z-index:2;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:clamp(76px,9vw,104px);pointer-events:none;max-width:min(780px,80%)}
+.film-caption p{margin:10px 0 0;font-family:var(--display);font-variation-settings:'SOFT' 100;font-size:clamp(26px,3.6vw,54px);line-height:1.05;letter-spacing:-.02em}
+.cap-tag{display:inline-block;background:var(--pink);color:#fff;font-size:14px;font-weight:600;padding:6px 14px;border-radius:var(--r-pill)}
+.film-caption.in .cap-tag{animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) both}
+.film-caption.in p{animation:fadeUp .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.film:not(.playing) .film-caption{opacity:0}
+.film-big{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:16px;border:0;background:#fff;color:var(--ink);border-radius:var(--r-pill);padding:12px 28px 12px 12px;font-weight:600;font-size:18px;transition:transform .2s}
+.film-big:hover{transform:translate(-50%,-50%) scale(1.04)}
+.film-big svg{width:56px;height:56px;padding:14px;border-radius:50%;background:var(--pink);color:#fff}
+.film-big span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.film-big small{font-weight:400;color:var(--muted);font-size:14px}
+.film.playing .film-big{opacity:0;pointer-events:none}
+.film.ended .film-big{opacity:1;pointer-events:auto}
+.film-bar{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,28px)}
+.film-btn{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;flex:none}
+.film-btn:hover{background:var(--pink)}
+.film-btn svg{width:20px;height:20px}
+.film-chapters{flex:1;display:flex;gap:6px}
+.chap{flex:1;height:22px;border:0;background:none;padding:9px 0;display:block}
+.chap i{display:block;height:4px;width:0;border-radius:2px;background:#fff;box-shadow:0 0 0 0 transparent;position:relative}
+.chap::before{content:'';display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin-bottom:-4px}
+.chap:hover::before{background:rgba(255,255,255,.55)}
+.film-time{font-size:13px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8);flex:none}
+@media (max-width:640px){.film{aspect-ratio:4/5}.film-caption{max-width:none}.film-big{font-size:16px}.film-time{display:none}}
+@media (prefers-reduced-motion:reduce){.scene img{transform:scale(1.04)}}
+
+.timeline-sec{background:var(--ink);color:#fff}
+.timeline{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:none}
+.timeline li{background:var(--sc);color:var(--ink);border-radius:var(--r-lg);padding:28px 24px;min-height:300px;display:flex;flex-direction:column}
+.timeline .yr{font-family:var(--display);font-size:64px;line-height:1;font-weight:300;font-variation-settings:'SOFT' 100;margin-bottom:auto}
+.timeline h3{font-size:24px;margin-top:40px}
+.timeline p{margin:8px 0 0;font-size:15px;opacity:.85}
+@media (max-width:1000px){.timeline{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.timeline{grid-template-columns:1fr}.timeline li{min-height:0}}

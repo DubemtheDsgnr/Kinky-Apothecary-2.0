@@ -115,3 +115,17 @@ const IMG = {
   shelf2: 'https://www.kinkyapothecary.com/cdn/shop/files/africa_1024x1024.png?v=1614333785',
   shelf3: 'https://www.kinkyapothecary.com/cdn/shop/files/introduction_1024x1024.png?v=1614333816'
 };
+
+/* About us film. To use a real video instead of the photo film, set one of these:
+   youtube: the video ID (e.g. 'dQw4w9WgXcQ'), or mp4: a URL or path such as 'assets/about.mp4' */
+const ABOUT_VIDEO = { youtube: '', mp4: '' };
+
+const FILM = [
+  { img: CDN+'files/slide_04.jpg', pos:'center 20%', kx:'-3%', ky:'2%', tag:'Lagos, late 2000s', text:'Natural hair was rare here. Products for it were rarer.' },
+  { img: CDN+'files/slide_05.jpg', pos:'center 22%', kx:'3%', ky:'-2%', tag:'Meet Nibi', text:'Nibi Lawson wore hers anyway, whatever people at work or strangers had to say.' },
+  { img: 'https://www.kinkyapothecary.com/cdn/shop/files/header_image_2_1200x.png?v=1614331121', pos:'center', kx:'-2%', ky:'-2%', tag:'2010', text:'So she started Kinky Apothecary to fill the gap.' },
+  { img: 'https://www.kinkyapothecary.com/cdn/shop/files/fourth_1024x1024.png?v=1614333785', pos:'center', kx:'2%', ky:'2%', tag:'Good, clean products', text:'Every brand vetted, every formula matched to real hair types.' },
+  { img: 'https://www.kinkyapothecary.com/cdn/shop/files/natural_1024x1024.png?v=1614333784', pos:'center', kx:'-2%', ky:'1%', tag:'A decade of community', text:'Meetups, collaborations and advice, one naturalista at a time.' },
+  { img: 'https://www.kinkyapothecary.com/cdn/shop/files/introduction_1024x1024.png?v=1614333816', pos:'center', kx:'2%', ky:'-1%', tag:'KA 2.0', text:'Rebuilt around you: regimens, quizzes and online consultations.' },
+  { img: CDN+'files/slide_06.jpg', pos:'center 25%', kx:'0%', ky:'-3%', tag:'Lekki, Lagos', text:'By us, for us. Welcome to our world.' }
+];
