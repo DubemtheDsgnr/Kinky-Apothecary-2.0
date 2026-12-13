@@ -175,6 +175,7 @@ function quickView(h){
 /* ---------- home ---------- */
 function home(){
   $('#hero-panels').innerHTML = [IMG.lime, IMG.orange, IMG.yellow].map((src,i)=>`<figure><img src="${src}" alt="${['Woman with a full afro against a lime backdrop','Woman with a short afro in orange','Woman in yellow with her hair in a puff'][i]}"></figure>`).join('');
+  heroMotion();
   const steps = Object.entries(RITUALS).filter(([,r]) => r.step);
   $('#ritual-track').innerHTML = steps.map(([k,r]) => {
     const ps = PRODUCTS.filter(p => p.ritual === k && p.inStock).slice(0,3);
@@ -187,6 +188,20 @@ function home(){
   const brands = [...new Set(PRODUCTS.map(p => p.brand))];
   $('#brands').innerHTML = brands.map(b => `<a href="shop.html?b=${encodeURIComponent(b)}">${esc(b)}</a>`).join('');
   quiz();
+}
+
+function heroMotion(){
+  const hero = $('.hero'); if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf;
+  const set = (k, v) => hero.style.setProperty(k, v);
+  addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    const y = Math.min(scrollY, hero.offsetHeight); set('--py', (Math.min(y * .06, 40)).toFixed(1));
+  }); }, { passive: true });
+  if (matchMedia('(pointer: fine)').matches) {
+    hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect();
+      set('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); set('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+    hero.addEventListener('pointerleave', () => { set('--mx', 0); set('--my', 0); });
+  }
 }
 
 /* ---------- regimen quiz ---------- */
