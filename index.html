@@ -7,6 +7,9 @@
 <meta name="description" content="A concept redesign of Kinky Apothecary, the Lagos natural hair care store and salon. Shop by washday ritual and build your regimen.">
 <meta name="theme-color" content="#EF4D92">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link rel="preload" as="image" href="https://www.kinkyapothecary.com/cdn/shop/files/header_image_2_600x.png?v=1614331121" fetchpriority="high">
+<link rel="preload" as="fetch" href="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/header_image_2.png?format=webp" crossorigin fetchpriority="high">
 <link rel="stylesheet" href="assets/styles.css">
 <script src="assets/data.js" defer></script>
 <script src="assets/app.js" defer></script>
@@ -14,14 +17,11 @@
 <body data-page="home">
 <main>
   <section class="hero" aria-labelledby="hero-h">
-    <div class="stage" id="stage">
-      <div class="cam" id="cam"><img src="https://www.kinkyapothecary.com/cdn/shop/files/header_image_2.png?v=1614331121" alt="Six women with different natural hairstyles posing among pink clouds"></div>
+    <div class="stage opening" id="stage">
+      <canvas id="cam" role="img" aria-label="Six women with different natural hairstyles posing among pink clouds"></canvas>
     </div>
     <div class="look" id="look" aria-live="polite"></div>
-    <div class="reel" id="reel">
-      <button class="film-btn" id="reel-toggle" aria-label="Pause hero film"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="reel-icon" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
-      <div class="reel-segs" id="reel-segs" role="group" aria-label="Jump to a look"></div>
-    </div>
+    <button class="film-btn reel-btn" id="reel-toggle" aria-label="Pause hero film"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="reel-icon" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
     <div class="hero-copy"><div class="wrap">
       <h1 class="display" id="hero-h" aria-label="Welcome to our world."><span aria-hidden="true"><span class="ln"><span style="--i:0">Welcome</span></span> <span class="ln"><span style="--i:1">to</span></span>
         <span class="em"><span class="ln"><span style="--i:2">our</span></span> <span class="ln"><span style="--i:3">world.</span></span><svg class="swash" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 70 6, 130 28, 200 16 S 330 4, 396 14"/></svg></span></span></h1>
@@ -38,9 +38,8 @@
       <ol class="how-steps">
         <li style="--sc:var(--sun);--i:0"><span class="how-n">1</span><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/how_1.png" alt="" loading="lazy"><h3>Take the quiz</h3><p>Tell us how your hair behaves. Four questions, about a minute.</p></li>
         <li style="--sc:var(--pink);--i:1"><span class="how-n">2</span><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/how_2.png?v=1607050793" alt="" loading="lazy"><h3>Get your plan</h3><p>Your hair prescription: products, a regimen and tutorials made for you.</p></li>
-        <li style="--sc:#2452A0;--i:2"><span class="how-n">3</span><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/how_3.png" alt="" loading="lazy"><h3>Products to you</h3><p>Delivered to your door fast, with same-day delivery in some locations.</p></li>
+        <li style="--sc:#2452A0;--i:2"><span class="how-n">3</span><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/how_3.png" alt="" loading="lazy"><h3>Products to you</h3><p>Delivered to your door fast, with same day delivery in some locations.</p></li>
       </ol>
-      <svg class="how-line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M170 30 C 300 -10, 380 70, 500 30 S 700 -10, 830 30"/></svg>
       <div class="how-cta"><a class="btn btn-pink" href="#regimen">Take the quiz</a><a class="link" href="shop.html">Or just browse everything</a></div>
     </div>
   </section>
@@ -72,11 +71,11 @@
       <div class="split-media"><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/slide_04.jpg" alt="Kinky Apothecary model with a full natural afro" loading="lazy" style="object-position:center 20%"><span class="sticker">By us, for us</span></div>
       <div>
         <h2 class="display" id="story-h">Hair care that knows your hair.</h2>
-        <p class="lede">Kinky Apothecary started with one founder's dense, low-porosity coils and a shelf of products that never quite worked. Today it's a store and salon in Lekki, stocking the brands we trust and making our own.</p>
+        <p class="lede">Kinky Apothecary started with one founder's dense, low porosity coils and a shelf of products that never quite worked. Today it's a store and salon in Lekki, stocking the brands we trust and making our own.</p>
         <ul class="points">
           <li><span class="dot">✺</span><div><b>Good, clean products</b>Formulas built around butters, botanicals and oils, without the harsh stuff.</div></li>
           <li><span class="dot">✦</span><div><b>Tested on real coils</b>If our stylists wouldn't use it in the salon, it doesn't go on the shelf.</div></li>
-          <li><span class="dot">❋</span><div><b>Hard-to-find brands</b>TGIN, Camille Rose, Mielle, The Doux and Felicia Leatherwood, right here in Lagos.</div></li>
+          <li><span class="dot">❋</span><div><b>Hard to find brands</b>TGIN, Camille Rose, Mielle, The Doux and Felicia Leatherwood, right here in Lagos.</div></li>
         </ul>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ink" href="about.html">Watch our story</a><a class="btn btn-ghost" href="shop.html?b=Kinky%20Apothecary">Shop our own range</a></div>
       </div>

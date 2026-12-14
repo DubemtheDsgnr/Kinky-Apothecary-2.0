@@ -1,4 +1,4 @@
-/* Kinky Apothecary 2.0 — shared behaviour */
+/* Kinky Apothecary 2.0 shared behaviour */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const naira = n => '₦' + n.toLocaleString('en-NG');
@@ -9,10 +9,10 @@ const FREE_SHIP = 50000;
 
 const HOW_TO = {
   cleanse: 'Saturate hair with warm water. Work a small amount into the scalp with your fingertips, then let the suds run down the lengths. Rinse well and follow with a treatment.',
-  treat: 'After cleansing, apply generously in sections from root to tip. Cover with a plastic cap and sit under gentle heat for 20–30 minutes. Rinse with cool water.',
-  moisturise: 'On damp hair, work through in sections. Low-porosity hair needs less than you think; high-porosity hair can take more.',
-  seal: 'Use a small amount over your leave-in to lock in moisture. For scalp oils, part the hair and massage a few drops directly onto the scalp.',
-  style: 'Apply to soaking-wet or damp hair in small sections. Rake, shingle or twist, then leave to air-dry or diffuse. Don\'t touch until fully dry.',
+  treat: 'After cleansing, apply generously in sections from root to tip. Cover with a plastic cap and sit under gentle heat for 20 to 30 minutes. Rinse with cool water.',
+  moisturise: 'On damp hair, work through in sections. Low porosity hair needs less than you think; high porosity hair can take more.',
+  seal: 'Use a small amount over your leave in conditioner to lock in moisture. For scalp oils, part the hair and massage a few drops directly onto the scalp.',
+  style: 'Apply to soaking wet or damp hair in small sections. Rake, shingle or twist, then leave to air dry or diffuse. Don\'t touch until fully dry.',
   body: 'Massage into clean, damp skin. Patch test first if you have sensitive skin.',
   oils: 'Always dilute in a carrier oil (a few drops per tablespoon). Patch test first, and do not use undiluted or during pregnancy without advice.',
   tools: 'Built to make washday gentler and faster.'
@@ -199,28 +199,52 @@ function heroMotion(){
   }); }, { passive: true });
 }
 
-/* Hero film: opens on the whole group, then the camera visits each hairstyle */
+/* Hero film: opens on the whole group, then the camera visits each hairstyle.
+   Drawn on a canvas straight from the lossless source (sharpened once), so close-ups stay crisp. */
 function heroFilm(){
-  const stage = $('#stage'), cam = $('#cam'), img = $('img', cam); if (!stage) return;
+  const stage = $('#stage'), canvas = $('#cam'); if (!stage) return;
+  const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IW = 1518, IH = 913;
-  const shots = [{ wide: true, name: 'Everyone' }, ...HERO_LOOKS];
-  let W, H, base, cur = 0, playing = !reduce, timer, first = true;
-  const segs = $('#reel-segs');
-  segs.innerHTML = shots.map((s, i) => `<button class="seg" data-i="${i}" aria-label="${i ? 'Look ' + i + ': ' + esc(s.name) : 'Show everyone'}"><i></i></button>`).join('');
+  const PREVIEW = 'https://www.kinkyapothecary.com/cdn/shop/files/header_image_2_600x.png?v=1614331121';
+  const FULL = 'https://cdn.shopify.com/s/files/1/0300/7433/9427/files/header_image_2.png?format=webp';
+  const shots = [{ wide: true }, ...HERO_LOOKS];
+  let W, H, dpr, base, src = null, srcScale = 1;
+  let cur = 0, playing = !reduce, from, to, t0 = 0, dur = 0, hold = 0, raf, state, opened = false;
 
-  const measure = () => { W = stage.clientWidth; H = stage.clientHeight; base = Math.max(W / IW, H / IH);
-    cam.style.width = IW * base + 'px'; cam.style.height = IH * base + 'px'; };
-  const frame = (fx, fy, z, tx, ty) => {
-    const cw = IW * base * z, ch = IH * base * z;
-    let x = tx - fx * cw, y = ty - fy * ch;
-    x = Math.min(0, Math.max(W - cw, x)); y = Math.min(0, Math.max(H - ch, y));
-    return `translate3d(${x}px,${y}px,0) scale(${z})`;
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const measure = () => {
+    W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    base = Math.max(W / IW, H / IH);
   };
-  const target = s => {
+  // camera = image point at the screen centre (cx, cy) and screen px per image px (k)
+  const shotCam = (s, push = 1.45) => {
     const narrow = W < 760;
-    if (s.wide) return frame(narrow ? .49 : .5, narrow ? .4 : .45, 1, W / 2, H * (narrow ? .4 : .45));
-    return frame(s.fx, s.fy, narrow ? 2.1 : 2.5, W * (narrow ? .5 : .6), H * (narrow ? .42 : .4));
+    let fx, fy, z, tx, ty;
+    if (s === 'open' || s.wide) { fx = narrow ? .49 : .5; fy = narrow ? .4 : .45; z = s === 'open' ? push : 1; tx = W / 2; ty = H * (narrow ? .4 : .45); }
+    else { fx = s.fx; fy = s.fy; z = narrow ? 1.8 : 2; tx = W * (narrow ? .5 : .6); ty = H * (narrow ? .42 : .4); }
+    const k = base * z;
+    return { cx: fx * IW + (W / 2 - tx) / k, cy: fy * IH + (H / 2 - ty) / k, k };
+  };
+  const clampCam = c => {
+    const k = Math.max(c.k, base), hw = W / 2 / k, hh = H / 2 / k;
+    return { k, cx: Math.min(IW - hw, Math.max(hw, c.cx)), cy: Math.min(IH - hh, Math.max(hh, c.cy)) };
+  };
+  const draw = c => {
+    if (!src) return;
+    c = clampCam(c);
+    const sw = W / c.k, sh = H / c.k;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, (c.cx - sw / 2) * srcScale, (c.cy - sh / 2) * srcScale, sw * srcScale, sh * srcScale, 0, 0, canvas.width, canvas.height);
+  };
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t < dur) { const p = ease(t / dur); state = { cx: from.cx + (to.cx - from.cx) * p, cy: from.cy + (to.cy - from.cy) * p, k: Math.exp(Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * p) }; }
+    else { const q = Math.min(1, (t - dur) / hold); state = { cx: to.cx, cy: to.cy, k: to.k * (1 + .035 * ease(q)) }; }
+    draw(state);
+    if (t >= dur + hold) { if (playing) return go((cur + 1) % shots.length); }
+    if (playing || t < dur) raf = requestAnimationFrame(loop);
   };
   const look = $('#look');
   const caption = s => {
@@ -230,37 +254,53 @@ function heroFilm(){
       <div class="look-shop">${ps.map(p => `<a href="product.html?p=${p.handle}" style="${tint(p)}"><img src="${p.img}" alt=""><span>${esc(p.title)}</span></a>`).join('')}</div>`;
     look.classList.remove('on'); look.offsetWidth; look.classList.add('on');
   };
-  const go = (i, dur) => {
+  function go(i, d){
+    cancelAnimationFrame(raf);
     cur = i; const s = shots[i];
-    cam.style.transitionDuration = (dur ?? (s.wide ? 2.4 : 2)) + 's';
-    cam.style.transform = target(s);
-    caption(s);
-    $$('.seg', segs).forEach((b, n) => { b.classList.toggle('done', n < i); b.classList.toggle('now', n === i); b.style.setProperty('--hold', hold(s) + 's'); });
-    clearTimeout(timer);
-    if (playing) timer = setTimeout(() => go((i + 1) % shots.length), hold(s) * 1000);
+    from = state || shotCam('open'); to = shotCam(s);
+    dur = d ?? (s.wide ? 2.6 : 2.2); hold = s.wide ? (opened ? 4.5 : 5) : 4.4; opened = true;
+    t0 = performance.now(); caption(s);
+    raf = requestAnimationFrame(loop);
+  }
+
+  // sharpen once: 2x upscale with high-quality smoothing, then an unsharp mask
+  const sharpen = bmp => {
+    const sc = W * dpr > IW * 1.1 ? 2 : 1;
+    const c = document.createElement('canvas'); c.width = IW * sc; c.height = IH * sc;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+    try {
+      const id = x.getImageData(0, 0, c.width, c.height), d = id.data, w = c.width, h = c.height, b = new Uint8ClampedArray(d.length);
+      const r = sc; // blur radius in px
+      for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const i = (y * w + xx) * 4, l = (y * w + Math.max(0, xx - r)) * 4, rr = (y * w + Math.min(w - 1, xx + r)) * 4;
+        for (let ch = 0; ch < 3; ch++) b[i + ch] = (d[l + ch] + 2 * d[i + ch] + d[rr + ch]) >> 2; }
+      const amt = sc === 2 ? .9 : .6;
+      for (let y = 0; y < h; y++) { const u = Math.max(0, y - r) * w, dn = Math.min(h - 1, y + r) * w;
+        for (let xx = 0; xx < w; xx++) { const i = (y * w + xx) * 4, a1 = (u + xx) * 4, a2 = (dn + xx) * 4;
+          for (let ch = 0; ch < 3; ch++) { const bl = (b[a1 + ch] + 2 * b[i + ch] + b[a2 + ch]) >> 2; d[i + ch] = d[i + ch] + amt * (d[i + ch] - bl); } } }
+      x.putImageData(id, 0, 0);
+    } catch (e) { /* keep the unsharpened upscale */ }
+    return { c, sc };
   };
-  const hold = s => s.wide ? (first ? 5.5 : 4.5) : 4.6;
 
   measure();
-  // opening shot: start pushed in and dark, then pull out to reveal the whole group
-  cam.style.transitionDuration = '0s';
-  cam.style.transform = frame(.5, .42, 1.45, W / 2, H * .45);
-  stage.classList.add('opening');
-  const start = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    stage.classList.remove('opening'); go(0, reduce ? 0 : 3.2); first = false;
-  }));
-  img.complete ? start() : (img.onload = start, img.onerror = start);
+  const preview = new Image(); preview.decoding = 'async'; preview.src = PREVIEW;
+  preview.onload = () => { if (!src) { src = preview; srcScale = preview.naturalWidth / IW; draw(state || shotCam('open')); stage.classList.add('ready'); } };
+  const begin = () => { if (stage.classList.contains('opening')) { stage.classList.remove('opening'); go(0, reduce ? 0 : 3.4); } };
+  fetch(FULL, { mode: 'cors' }).then(r => r.ok ? r.blob() : Promise.reject()).then(createImageBitmap).then(bmp => {
+    const done = () => { const s = sharpen(bmp); src = s.c; srcScale = s.sc; stage.classList.add('ready', 'sharp'); draw(state || shotCam('open')); begin(); };
+    (window.requestIdleCallback || setTimeout)(done, { timeout: 300 });
+  }).catch(() => { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = FULL; im.onload = () => { src = im; srcScale = 1; draw(state || shotCam('open')); begin(); }; });
+  setTimeout(begin, 3500); // never hold the film for a slow connection; the sharp image swaps in when ready
 
   $('#reel-toggle').onclick = () => {
     playing = !playing; stage.parentElement.classList.toggle('reel-paused', !playing);
     $('#reel-icon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z');
     $('#reel-toggle').setAttribute('aria-label', playing ? 'Pause hero film' : 'Play hero film');
-    playing ? go(cur) : clearTimeout(timer);
+    if (playing) go((cur + 1) % shots.length); else cancelAnimationFrame(raf);
   };
-  if (reduce) { playing = false; stage.parentElement.classList.add('reel-paused'); $('#reel-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#reel-toggle').setAttribute('aria-label', 'Play hero film'); }
-  segs.onclick = e => { const b = e.target.closest('.seg'); if (b) go(+b.dataset.i); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else if (playing) go(cur); });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); cam.style.transitionDuration = '0s'; cam.style.transform = target(shots[cur]); }, 120); });
+  if (reduce) { $('#reel-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#reel-toggle').setAttribute('aria-label', 'Play hero film'); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else if (playing && opened) go(cur); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); state = shotCam(shots[cur]); draw(state); if (playing) go(cur, 0); }, 150); });
 }
 
 function howReveal(){
@@ -284,13 +324,13 @@ const QUIZ = [
     ['scalp','A happier scalp','Itch, flakes or slow growth']]},
   { k:'wear', q:'How do you wear it most days?', o:[
     ['wng','Wash and go','Defined coils, straight from washday'],
-    ['twist','Twists and twist-outs','Two-strands, flat twists, bantu knots'],
+    ['twist','Twists and twist outs','Two strand twists, flat twists, bantu knots'],
     ['protect','Protective styles','Braids, cornrows, wigs'],
     ['fro','Out and picked','A big, proud afro']]},
   { k:'time', q:'How long is a typical washday?', o:[
     ['short','Under an hour','I need it quick'],
     ['mid','A couple of hours','Some pampering, not all day'],
-    ['long','The whole afternoon','Washday is self-care day']]}
+    ['long','The whole afternoon','Washday is self care day']]}
 ];
 
 function buildRegimen(a){
@@ -301,7 +341,7 @@ function buildRegimen(a){
   pick.seal = a.concern === 'scalp' ? 'rosemary-mint-oil' : a.por === 'low' ? 'rosemary-mint-light' : a.por === 'high' ? 'almond-jai' : 'tgin-jbco-serum';
   pick.style = { wng: a.concern === 'define' ? 'pop-lock' : 'curl-maker', twist: 'twisting-souffle', protect: 'smooth-hold-edge', fro: 'shea-coco-cream' }[a.wear];
   const name = { low:'Lightweight', high:'Rich repair', normal:'Balanced', unsure:'Gentle start' }[a.por];
-  const why = { dry:'built around water-first layers', break:'built to strengthen and reduce snapping', define:'built for clumped, glossy definition', scalp:'built with a scalp-first focus' }[a.concern];
+  const why = { dry:'built around water first layers', break:'built to strengthen and reduce snapping', define:'built for clumped, glossy definition', scalp:'built with a scalp first focus' }[a.concern];
   const extra = a.concern === 'break' ? 'detangler-brush' : a.concern === 'scalp' ? 'tea-tree-eo' : null;
   return { name: `The ${name} Regimen`, why, list: Object.entries(pick), extra };
 }
@@ -390,7 +430,7 @@ function product(){
         : `<div class="buy"><button class="btn btn-ink" id="notify">Email me when it's back</button></div>`}
       <div class="assure"><div>Free Lagos delivery over ${naira(FREE_SHIP)}</div><div>Need advice? <a href="https://wa.me/2348176945728">WhatsApp our stylists</a></div></div>
       <details open><summary>How to use</summary><p>${HOW_TO[p.ritual]}</p></details>
-      <details><summary>Who it's for</summary><p>Made for kinky, coily and curly textures, 4A to 4C. ${p.ritual === 'seal' ? 'Low-porosity hair: use sparingly and on damp hair.' : 'Start small and build up.'}</p></details>
+      <details><summary>Who it's for</summary><p>Made for kinky, coily and curly textures, 4A to 4C. ${p.ritual === 'seal' ? 'Low porosity hair: use sparingly and on damp hair.' : 'Start small and build up.'}</p></details>
       <details><summary>Delivery and returns</summary><p>Delivery across Lagos and nationwide. Delivery times, fees and the returns policy are confirmed at checkout.</p></details>
     </div>
   </div>`;
