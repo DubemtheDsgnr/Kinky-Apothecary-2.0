@@ -162,3 +162,101 @@ const REVIEWS = [
   ['Is the Whipped Batter ever coming back? I have been checking for ages! Really love it and it has been a hard long year without it!','Zika C','5 September 2019','#A9E3C4'],
   ['KA Whipped Batter is the best and only Whipped Batter worth using. Awesome all round!','Kemi O','14 December 2016','#BFD0F2']
 ];
+
+/* ---------- Shop menu collections (mirrors the Shop menu on kinkyapothecary.com) ---------- */
+PRODUCTS.push({ handle:'nibis-favourites', title:"Nibi's Favourites Kit", brand:'Kinky Apothecary', ritual:'tools', price:42750, inStock:false,
+  img: CDN+'products/147-Nibi_sfavourites.png?v=1611360834', desc:"Our founder's favourite products for her dense, low porosity hair, in one handy kit." });
+
+const H = (...hs) => p => hs.includes(p.handle);
+const COLLECTIONS = {
+  // Function
+  cleanse:   { group:'Function', name:'Cleanse', test: p => p.ritual === 'cleanse' },
+  condition: { group:'Function', name:'Condition', test: p => p.ritual === 'treat' },
+  moisturise:{ group:'Function', name:'Moisturise', test: p => p.ritual === 'moisturise' },
+  seal:      { group:'Function', name:'Seal', test: p => p.ritual === 'seal' },
+  style:     { group:'Function', name:'Style', test: p => p.ritual === 'style' },
+  prepoo:    { group:'Function', name:'Pre poo, detangle and treat', test: H('coconut-cowash','algae-chebe-mask','honey-miracle-mask','aloe-water-elixir','detangler-brush','bentonite-clay') },
+  // Routine
+  'short-protective': { group:'Routine', name:'Short term protective styles', test: H('twist-define','twisting-souffle','almond-jai','shea-coco-cream','twist-curl-jelly','smooth-hold-edge','pom-edge-gel') },
+  'long-protective':  { group:'Routine', name:'Long term protective styles', test: H('aloe-water-elixir','mist-bottle','avocado-coconut-leave-in','tea-tree-eo','smooth-hold-edge','rosemary-mint-light') },
+  stretched: { group:'Routine', name:'Stretched styles', test: H('twist-define','twisting-souffle','almond-jai','butter-cream','shea-coco-cream') },
+  'wash-n-go': { group:'Routine', name:"Wash 'n gos", test: H('curl-maker','pop-lock','mousse-def','curl-bomb','blueberry-bliss','coil-custard','curl-smoothie','fresh-to-def','curl-love-milk') },
+  'blown-out': { group:'Routine', name:'Blown out and flat ironed', test: H('wax-stick','repairx-masque','rosemary-mint-light','smooth-hold-edge') },
+  // Concern
+  dryness:  { group:'Concern', name:'Dryness or manageability', test: H('coconut-cowash','moisture-rich-shampoo','rose-water-shampoo','fresh-rinse','honey-miracle-mask','repairx-masque','namaste-deep-conditioner','aloe-water-elixir','green-tea-leave-in','avocado-coconut-leave-in','butter-cream','fresh-to-def','curl-love-milk','pom-honey-leave-in','whipped-batter','almond-jai') },
+  edges:    { group:'Concern', name:'Edges or hairline', test: H('pom-edge-gel','smooth-hold-edge','tgin-jbco-serum','jbco-extra-dark','jbco-regular','rosemary-mint-oil') },
+  growth:   { group:'Concern', name:'Hair growth or hair loss', test: H('rosemary-mint-oil','rosemary-mint-light','tgin-jbco-serum','jbco-extra-dark','jbco-regular','rosemary-eo','cedarwood-eo','lavender-eo','peppermint-eo','algae-chebe-mask') },
+  breakage: { group:'Concern', name:'Breakage', test: H('algae-chebe-mask','babassu-mint','repairx-masque','honey-miracle-mask','detangler-brush','microfibre-towel') },
+  scalp:    { group:'Concern', name:'Itchy or flaky scalp', test: H('tea-tree-eo','bentonite-clay','black-soap-wash','peppermint-eo','eucalyptus-eo','lavender-eo','rosemary-mint-oil') },
+  heat:     { group:'Concern', name:'Heat damage', test: H('repairx-masque','honey-miracle-mask','babassu-mint','algae-chebe-mask') },
+  // More
+  'bath-body': { group:'More', name:'Bath and body', test: p => p.ritual === 'body' || p.ritual === 'oils' },
+  kids:   { group:'More', name:'Kids', test: H('coconut-cowash','shea-coco-cream','detangler-brush','aloe-water-elixir','twist-curl-jelly') },
+  men:    { group:'More', name:'Men', test: H('butter-cream','tgin-jbco-serum','tea-tree-eo','ever-balm','black-soap-wash','onyx-light') },
+  africa: { group:'More', name:'Made in Africa', test: p => ['Kinky Apothecary','Arami Essentials','Namaste Organics'].includes(p.brand) },
+  kits:   { group:'More', name:'Kits', test: H('nibis-favourites','gift-card') },
+  tools:  { group:'More', name:'Accessories and tools', test: p => p.ritual === 'tools' && p.handle !== 'gift-card' },
+  merch:  { group:'More', name:'Merch', test: H('water-bottle','microfibre-towel','mist-bottle') },
+  all:    { group:'More', name:'Shop all', test: () => true }
+};
+const MENU_BRANDS = ['Kinky Apothecary','Arami Essentials','Felicia Leatherwood','Namaste Organics'];
+
+/* ---------- Hair advice guides (written from kinkyapothecary.com's hair advice pages) ---------- */
+const ADVICE = [
+  { slug:'dry-hair', title:'Why your hair is always dry, and what to do', cats:['Start here','Dry hair'], color:'#D3E36A', concern:'dryness',
+    for:'For hair that feels dry whatever you use, or never seems to hold moisture.',
+    intro:"You moisturise, you try new products, your hair looks great after styling, and by the next day it is dry again. This is one of the most common things we hear in the salon, and it almost always has a cause you can fix.",
+    sections:[
+      ['It is not always your products', 'Dryness usually comes from poor moisture retention, products that do not suit your hair, buildup, or a wash day that is not doing its job. Even great products fail when the basics are off.'],
+      ['Why your hair feels dry', ['Your hair struggles to take in water. This is common with low porosity hair.','Buildup. Oils, butters and layered products, without a proper cleanse, form a barrier that keeps moisture out.','Wash day gaps. Skipping deep conditioning or cleansing too lightly.','Products that are too heavy. Thick oils and butters sit on top instead of sinking in.','No consistent routine. Results come from steady care, not one product.']],
+      ['What actually works', ['Cleanse properly, so moisture can get in.','Use lightweight, water based products that absorb easily.','Deep condition, ideally with gentle heat.','Handle your hair with better technique on wash day.','Stay consistent. Results build over time.']],
+      ['What to look for in products', 'Choose products that help your hair hold moisture, absorb easily and do not leave buildup.']
+    ], close:'Dry hair is not random. Fix the cause and your hair becomes softer, holds moisture longer and is easier to manage.' },
+  { slug:'breakage', title:'How to stop hair breakage', cats:['Breakage'], color:'#F7B6D2', concern:'breakage',
+    for:'For hair that snaps, sheds heavily or does not seem to grow.',
+    intro:"Short broken pieces, split ends, more hair in the comb than usual. Breakage is frustrating, but it is usually telling you that something in the routine needs to change.",
+    sections:[
+      ['Breakage or shedding?', 'Shedding is natural hair falling from the root. Breakage is the strand snapping along its length, which leaves shorter pieces behind.'],
+      ['Why your hair is breaking', ['Dryness. Dry hair is fragile and weakens over time.','Rough handling. Rushing, pulling or detangling dry hair, especially on wash day and during braid prep.','Buildup that blocks moisture.','Heat and styling stress, including tight styles.','Products that do not suit your hair.','An inconsistent routine.']],
+      ['What helps', ['Improve moisture retention. Hydrated hair bends instead of snapping.','Be gentle on wash day. Work in sections and take your time.','Use products that soften and hydrate.','Deep condition regularly to build strength and elasticity.','Build a routine you can keep up.']],
+      ['What to look for in products', 'Products that improve moisture, strengthen the strand and support long term hair health.']
+    ], close:'Breakage is not something to live with. Fix the routine and your hair keeps its length and grows more consistently.' },
+  { slug:'wash-day', title:'A wash day routine for healthier hair', cats:['Wash day and routine'], color:'#CFB0DD', concern:'dryness',
+    for:'For hair that is hard to detangle, or does not respond to products.',
+    intro:"If wash day takes hours and your hair is still dry or hard to manage, the effort is not the problem. The routine is.",
+    sections:[
+      ['What a good wash day should do', ['Remove buildup.','Restore moisture.','Leave hair softer.','Make it easier to manage until the next wash.']],
+      ['A simple routine', ['Cleanse with a hydrating shampoo that lifts buildup without stripping.','Condition and detangle gently, section by section.','Deep condition. Gentle heat helps it work.','Apply a lightweight, water based leave in. Avoid piling on heavy products.','Style or protect with low manipulation styles.','Repeat consistently. This matters most.']],
+      ['Common mistakes', ['Skipping a proper cleanse.','Too many heavy products.','Rushing the detangle.','Not deep conditioning often enough.','An on and off routine.']]
+    ], close:'Wash day is the foundation of healthy hair. Get it right and everything else, from moisture to products, starts working.' },
+  { slug:'low-porosity', title:'Low porosity hair: what actually works', cats:['Start here','Low porosity hair'], color:'#FFC24D', concern:'dryness',
+    for:'For products that sit on your hair instead of sinking in.',
+    intro:"Your hair takes ages to get wet, takes ages to dry, and products seem to sit on top. You might have low porosity hair, and it is more misunderstood than difficult.",
+    sections:[
+      ['What low porosity means', 'The cuticles on each strand lie tightly closed, so water and products struggle to get in. Instead of nourishing the hair they sit on the surface and build up.'],
+      ['Signs you may have it', ['Hair takes a long time to get fully wet.','Products sit on the hair.','Hair stays dry after moisturising.','Heavy oils and butters do not seem to work.']],
+      ['What works', ['Cleanse properly. Clean hair absorbs moisture far better.','Choose lightweight, water based products that hydrate without weighing hair down.','Use gentle heat when you condition, like steam or a warm towel, to help moisture in.','Get the wash day technique right. Good products need good technique.']],
+      ['What to look for', 'Lightweight leave ins, hydrating shampoos, deep conditioners that work with heat, and products made to absorb easily.']
+    ], close:'With the right approach, low porosity hair becomes softer, holds moisture and is much easier to manage.' },
+  { slug:'dry-hair-products', title:'Products for dry hair: what actually works', cats:['Products','Dry hair'], color:'#FF8A5C', concern:'dryness',
+    for:'A simple product structure for dry hair, instead of trying everything.',
+    intro:"If nothing you buy fixes your dry hair, the problem is rarely one product. It is whether the products suit your hair, and how you use them together.",
+    sections:[
+      ['Why most products do not fix dry hair', 'Heavy oils, thick butters and layering lots of products cause buildup and poor absorption. Hair ends up coated but still dry.'],
+      ['What your hair needs', 'Two things: moisture going in, and help holding on to it. Without both, results do not last.'],
+      ['A simple structure', ['Cleanser. A gentle shampoo that removes buildup so moisture can get in.','Conditioner or treatment. Restores softness and makes hair easier to manage.','Leave in or moisturiser. Keeps hair hydrated between washes. Lightweight and absorbent.','Seal, if you need it. A little oil on the ends locks moisture in. Do not overdo it.']]
+    ], close:'Follow the structure, keep it light and consistent, and your hair will finally start holding moisture.' }
+];
+
+const FAQ = [
+  ['Do you have a physical store?','Yes. Our store and salon is at Left Wing 3, First Floor, Plot 13, Block 12, Admiralty Way, Lekki Phase 1, Lagos.'],
+  ['Do you deliver outside Lagos?','Yes, we deliver across Nigeria and worldwide. Shipping fees are shown at checkout.'],
+  ['Do you deliver outside Nigeria?','Yes, we offer global shipping. Fees are calculated at checkout.'],
+  ['Can I get a discount or a free sample?','Not usually on standard orders. Club KA members get flash sales and private discount events, so join the club to hear about them first.'],
+  ['Can my urgent order be delivered today?','Orders in Lagos ship the same day, and we are working to bring this to more cities.'],
+  ['How do I pay?','By debit or credit card, or by bank transfer. Follow the instructions at checkout.'],
+  ['I forgot a product. Can I add it to my order?','Call or WhatsApp us on +234 817 694 5728. If your order has not left yet, we can add it.'],
+  ['Can I exchange a delivered product?','Generally no, for hygiene reasons. We make exceptions for defective items or if we made a mistake.'],
+  ['When will an out of stock product be back?','We aim to restock within two weeks. Use "Email me when it\'s back" on the product page to be told.'],
+  ['When can I reach you by phone?','Our lines are open Monday to Friday, 9am to 6pm WAT.']
+];

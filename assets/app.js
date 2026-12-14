@@ -47,19 +47,49 @@ const ICON = {
 
 function chrome(){
   const page = document.body.dataset.page;
-  const nav = [['shop.html','Shop','shop'],['about.html','Our story','about'],['index.html#regimen','Build your regimen','regimen'],['salon.html','Salon','salon']];
+  const sect = document.body.dataset.section || page;
+  const chev = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const col = g => Object.entries(COLLECTIONS).filter(([, c]) => c.group === g).map(([k, c]) => `<li><a href="shop.html?c=${k}">${esc(c.name)}</a></li>`).join('');
+  const shopMenu = `<div class="mega" id="menu-shop" role="region" aria-label="Shop menu"><div class="wrap mega-in">
+      <div class="mega-col"><a class="mega-h" href="brands.html">Brands</a><ul>${MENU_BRANDS.map(b => `<li><a href="shop.html?b=${encodeURIComponent(b)}">${esc(b)}</a></li>`).join('')}<li><a href="brands.html">More brands</a></li></ul></div>
+      <div class="mega-col"><a class="mega-h" href="shop.html">Function</a><ul>${col('Function')}</ul></div>
+      <div class="mega-col"><span class="mega-h">Routine</span><ul>${col('Routine')}</ul></div>
+      <div class="mega-col"><span class="mega-h">Concern</span><ul>${col('Concern')}</ul></div>
+      <div class="mega-col"><span class="mega-h">More</span><ul>${col('More')}</ul></div>
+      <a class="mega-promo" href="regimen.html"><img src="${IMG.yellow}" alt=""><span><b>Build your regimen</b>Four questions, a full washday.</span></a>
+    </div></div>`;
+  const aboutMenu = `<div class="drop" id="menu-about" role="region" aria-label="About menu">
+      <div><span class="mega-h">Lurk</span><ul><li><a href="about.html">Our story</a></li><li><a href="founder.html">Our founder</a></li><li><a href="our-brands.html">Our brands</a></li></ul></div>
+      <div><span class="mega-h">Interact</span><ul><li><a href="visit.html">Visit us</a></li><li><a href="faq.html">Ask us</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
+    </div>`;
+  const cur = k => k === sect ? 'aria-current="page"' : '';
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="concept">A concept redesign of kinkyapothecary.com by Ifedubem Ezike. To buy, visit the <a href="https://www.kinkyapothecary.com/" target="_blank" rel="noopener">official store</a>.</div>
   <header class="hdr"><div class="wrap">
-    <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
-    <nav class="nav" aria-label="Main">${nav.slice(0,2).map(([h,l,k])=>`<a href="${h}" ${k===page?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
+    <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav">${ICON.menu}</button>
     <a class="logo" href="index.html" aria-label="Kinky Apothecary home" data-logo></a>
+    <nav class="nav" aria-label="Main"><ul>
+      <li><a href="index.html" ${cur('home')}>Home</a></li>
+      <li class="has-menu"><a href="shop.html" ${cur('shop')}>Shop</a><button class="sub-btn" aria-expanded="false" aria-controls="menu-shop" aria-label="Show shop menu">${chev}</button>${shopMenu}</li>
+      <li class="has-menu has-drop"><a href="about.html" ${cur('about')}>About</a><button class="sub-btn" aria-expanded="false" aria-controls="menu-about" aria-label="Show about menu">${chev}</button>${aboutMenu}</li>
+      <li><a href="salon.html" ${cur('salon')}>Salon services</a></li>
+      <li><a href="hair-advice.html" ${cur('advice')}>Hair advice</a></li>
+      <li><a href="regimen.html" ${cur('regimen')}>Build your regimen</a></li>
+    </ul></nav>
     <div class="hdr-actions">
-      <nav class="nav" aria-label="Secondary">${nav.slice(2).map(([h,l,k])=>`<a href="${h}" ${k===page?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
       <a class="icon-btn" href="shop.html#search" aria-label="Search products">${ICON.search}</a>
       <button class="icon-btn" data-open-bag aria-label="Open bag">${ICON.bag}<span class="count" data-count></span></button>
     </div>
-  </div></header>`);
+  </div></header>
+  <div class="mnav" id="mnav" hidden><div class="mnav-in">
+    <a href="index.html">Home</a>
+    <details><summary>Shop</summary><div class="mnav-sub">
+      <a href="shop.html">Shop all</a><a href="brands.html">Brands</a>
+      ${['Function', 'Routine', 'Concern', 'More'].map(g => `<p>${g}</p>` + Object.entries(COLLECTIONS).filter(([, c]) => c.group === g && c.name !== 'Shop all').map(([k, c]) => `<a href="shop.html?c=${k}">${esc(c.name)}</a>`).join('')).join('')}
+    </div></details>
+    <details><summary>About</summary><div class="mnav-sub"><a href="about.html">Our story</a><a href="founder.html">Our founder</a><a href="our-brands.html">Our brands</a><a href="visit.html">Visit us</a><a href="faq.html">Ask us</a><a href="contact.html">Contact us</a></div></details>
+    <a href="salon.html">Salon services</a><a href="hair-advice.html">Hair advice</a><a href="regimen.html">Build your regimen</a>
+  </div></div>`);
 
   document.body.insertAdjacentHTML('beforeend', `
   <footer class="ftr"><div class="wrap">
@@ -67,7 +97,7 @@ function chrome(){
       <div><a class="logo" href="index.html" data-logo aria-label="Kinky Apothecary home"></a>
         <p style="max-width:32ch;margin-top:20px">Good, clean products for kinky, coily and curly hair. By us, for us, from Lekki.</p></div>
       <div><h4>Shop</h4><ul>${Object.entries(RITUALS).map(([k,r])=>`<li><a href="shop.html?r=${k}">${r.name}</a></li>`).join('')}</ul></div>
-      <div><h4>Kinky Apothecary</h4><ul><li><a href="salon.html">Salon services</a></li><li><a href="index.html#regimen">Build your regimen</a></li><li><a href="about.html">Our story</a></li><li><a href="https://www.instagram.com/kinkyapothecary/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://twitter.com/KinkyApothecary" target="_blank" rel="noopener">Twitter</a></li></ul></div>
+      <div><h4>Kinky Apothecary</h4><ul><li><a href="salon.html">Salon services</a></li><li><a href="regimen.html">Build your regimen</a></li><li><a href="about.html">Our story</a></li><li><a href="hair-advice.html">Hair advice</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact us</a></li><li><a href="https://www.instagram.com/kinkyapothecary/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://twitter.com/KinkyApothecary" target="_blank" rel="noopener">Twitter</a></li></ul></div>
       <div><h4>Get washday notes</h4><p>One email a month: routines, restocks, salon slots.</p>
         <form class="news" data-news><label class="sr" for="em">Email address</label><input id="em" type="email" required placeholder="Your email"><button class="btn btn-pink">Sign up</button></form>
         <p style="margin-top:24px">Left Wing 3, First Floor, Plot 13, Block 12<br>Admiralty Way, Lekki Phase 1, Lagos<br><a href="https://wa.me/2348176945728">+234 817 694 5728</a> (call or WhatsApp)</p></div>
@@ -86,8 +116,12 @@ function chrome(){
 
   fetch('assets/logo.svg').then(r => r.text()).then(svg => $$('[data-logo]').forEach(el => el.innerHTML = svg));
 
-  const mb = $('.menu-btn');
-  mb.onclick = () => { const n = $('.hdr .nav'); n.classList.toggle('open'); n.innerHTML = nav.map(([h,l])=>`<a href="${h}">${l}</a>`).join(''); mb.setAttribute('aria-expanded', n.classList.contains('open')); };
+  const mb = $('.menu-btn'), mn = $('#mnav');
+  mb.onclick = () => { const open = mn.hidden; mn.hidden = !open; mb.setAttribute('aria-expanded', open); document.body.classList.toggle('mnav-open', open); };
+  const closeMenus = except => $$('.has-menu').forEach(li => { if (li !== except) { li.classList.remove('open'); $('.sub-btn', li).setAttribute('aria-expanded', 'false'); } });
+  $$('.sub-btn').forEach(b => b.onclick = e => { const li = b.parentElement; const o = !li.classList.contains('open'); closeMenus(li); li.classList.toggle('open', o); b.setAttribute('aria-expanded', o); });
+  document.addEventListener('click', e => { if (!e.target.closest('.has-menu')) closeMenus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenus(); if (!mn.hidden) mb.click(); } });
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-add],[data-open-bag],[data-close],[data-scrim],[data-quick],[data-qty],[data-rm],[data-checkout]');
@@ -389,24 +423,31 @@ function quiz(){
 /* ---------- shop ---------- */
 function shop(){
   const q = new URLSearchParams(location.search);
-  const state = { r: q.get('r') || 'all', b: q.get('b') || '', s: 'featured', text: '', stock: false };
+  const state = { r: q.get('r') || 'all', b: q.get('b') || '', c: COLLECTIONS[q.get('c')] ? q.get('c') : '', s: 'featured', text: '', stock: false };
+  const RMAP = { cleanse: 'cleanse', condition: 'treat', moisturise: 'moisturise', seal: 'seal', style: 'style' };
+  if (RMAP[state.c]) { state.r = RMAP[state.c]; state.c = ''; }
   $('#chips').innerHTML = `<button class="chip" data-r="all">Everything</button>` + Object.entries(RITUALS).map(([k,r]) => `<button class="chip" data-r="${k}" style="--sc:${r.color}"><i></i>${r.step ? r.step + '. ' : ''}${r.name}</button>`).join('');
   const brands = [...new Set(PRODUCTS.map(p => p.brand))].sort();
   $('#brand').innerHTML = `<option value="">All brands</option>` + brands.map(b => `<option ${b===state.b?'selected':''}>${esc(b)}</option>`).join('');
   const draw = () => {
     $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.r === state.r));
-    let list = PRODUCTS.filter(p => (state.r === 'all' || p.ritual === state.r) && (!state.b || p.brand === state.b) && (!state.stock || p.inStock)
+    const C = COLLECTIONS[state.c];
+    let list = PRODUCTS.filter(p => (state.r === 'all' || p.ritual === state.r) && (!C || C.test(p)) && (!state.b || p.brand === state.b) && (!state.stock || p.inStock)
       && (!state.text || (p.title + ' ' + p.brand + ' ' + p.desc).toLowerCase().includes(state.text)));
     if (state.s === 'low') list.sort((a,b) => a.price - b.price);
     if (state.s === 'high') list.sort((a,b) => b.price - a.price);
     if (state.s === 'featured') list.sort((a,b) => (b.inStock - a.inStock) || (BESTSELLERS.includes(b.handle) - BESTSELLERS.includes(a.handle)));
     const r = RITUALS[state.r];
-    $('#banner').innerHTML = r ? `<div class="ritual-banner" style="--sc:${r.color};--sink:${r.ink}"><div>${r.step ? `<span>Step ${r.step} of 5</span>` : ''}<h2>${r.name}</h2></div><p style="margin:0;max-width:40ch">${r.line} ${HOW_TO[state.r]}</p></div>` : '';
+    if (C) document.title = `${C.name} | Kinky Apothecary`;
+    $('#banner').innerHTML = C ? `<div class="ritual-banner" style="--sc:var(--petal);--sink:var(--ink)"><div><span>${C.group === 'More' ? 'Collection' : C.group}</span><h2>${esc(C.name)}</h2></div><button class="btn btn-ghost" id="clear-c">Show everything</button></div>`
+      : state.b ? `<div class="ritual-banner" style="--sc:var(--petal);--sink:var(--ink)"><div><span>Brand</span><h2>${esc(state.b)}</h2></div><a class="btn btn-ghost" href="brands.html">All brands</a></div>`
+      : r ? `<div class="ritual-banner" style="--sc:${r.color};--sink:${r.ink}"><div>${r.step ? `<span>Step ${r.step} of 5</span>` : ''}<h2>${r.name}</h2></div><p style="margin:0;max-width:40ch">${r.line} ${HOW_TO[state.r]}</p></div>` : '';
     $('#count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
     $('#results').innerHTML = list.length ? list.map(card).join('')
       : `<div class="empty" style="grid-column:1/-1"><h3 style="font-size:28px">Nothing matches that yet</h3><p>Try another step or clear your search.</p><button class="btn btn-ink" id="clear">Clear filters</button></div>`;
-    $('#clear')?.addEventListener('click', () => { Object.assign(state, { r:'all', b:'', text:'', stock:false }); $('#search').value=''; $('#brand').value=''; $('#stock').checked=false; draw(); });
-    const u = new URLSearchParams(); if (state.r !== 'all') u.set('r', state.r); if (state.b) u.set('b', state.b);
+    $('#clear-c')?.addEventListener('click', () => { state.c = ''; draw(); });
+    $('#clear')?.addEventListener('click', () => { Object.assign(state, { r:'all', b:'', c:'', text:'', stock:false }); $('#search').value=''; $('#brand').value=''; $('#stock').checked=false; draw(); });
+    const u = new URLSearchParams(); if (state.r !== 'all') u.set('r', state.r); if (state.b) u.set('b', state.b); if (state.c) u.set('c', state.c);
     history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u : '') + location.hash);
   };
   $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (c) { state.r = c.dataset.r; draw(); } };
@@ -496,6 +537,52 @@ function about(){
   film.classList.add('paused'); paint();
 }
 
+/* ---------- menu pages ---------- */
+function brands(){
+  const tints = ['#F7B6D2','#D3E36A','#FFC24D','#CFB0DD','#FF8A5C','#A9E3C4','#BFD0F2','#E9DCC4'];
+  const list = [...new Set(PRODUCTS.map(p => p.brand))].sort((x, y) => (y === 'Kinky Apothecary') - (x === 'Kinky Apothecary') || x.localeCompare(y));
+  $('#brand-grid').innerHTML = list.map((b, i) => { const ps = PRODUCTS.filter(p => p.brand === b);
+    return `<a class="brand-card" href="shop.html?b=${encodeURIComponent(b)}" style="--sc:${tints[i % tints.length]}"><div><h3>${esc(b)}</h3><small>${ps.length} ${ps.length === 1 ? 'product' : 'products'}</small></div><div class="imgs">${ps.slice(0, 3).map(p => `<img src="${p.img}" alt="" loading="lazy">`).join('')}</div></a>`; }).join('');
+}
+function faq(){
+  $('#faq-list').innerHTML = FAQ.map(([q, a], i) => `<details ${i ? '' : 'open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+}
+function contact(){
+  $('#contact-form').onsubmit = e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    const msg = `Hi Kinky Apothecary, this is ${f.get('name')} (${f.get('email')}${f.get('phone') ? ', ' + f.get('phone') : ''}).\n\n${f.get('message')}`;
+    window.open('https://wa.me/2348176945728?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    toast('Opening WhatsApp with your message');
+  };
+}
+const guideCard = g => `<a class="guide" href="guide.html?g=${g.slug}" style="--sc:${g.color}"><div class="cats">${g.cats.map(c => `<span>${esc(c)}</span>`).join('')}</div><h3>${esc(g.title)}</h3><p>${esc(g.for)}</p></a>`;
+function advice(){
+  const cats = ['All guides', ...new Set(ADVICE.flatMap(g => g.cats))];
+  let cur = 'All guides';
+  const draw = () => {
+    $('#guide-chips').innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cur}">${esc(c)}</button>`).join('');
+    $('#guide-grid').innerHTML = ADVICE.filter(g => cur === 'All guides' || g.cats.includes(cur)).map(guideCard).join('');
+  };
+  $('#guide-chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { cur = b.textContent; draw(); } };
+  draw();
+}
+function guide(){
+  const g = ADVICE.find(x => x.slug === new URLSearchParams(location.search).get('g')) || ADVICE[0];
+  document.title = `${g.title} | Kinky Apothecary`;
+  const sec = ([h, body]) => `<h2>${esc(h)}</h2>` + (Array.isArray(body) ? `<ol>${body.map(li => `<li>${esc(li)}</li>`).join('')}</ol>` : `<p>${esc(body)}</p>`);
+  $('#guide').innerHTML = `<p class="crumbs" style="padding-top:28px"><a href="hair-advice.html">Hair advice</a> / ${esc(g.cats[g.cats.length - 1])}</p>
+    <header class="article-hero" style="--sc:${g.color}"><div class="cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">${g.cats.map(c => `<span class="tag" style="position:static">${esc(c)}</span>`).join('')}</div><h1 class="display">${esc(g.title)}</h1><p class="lede" style="color:var(--ink);opacity:.8">${esc(g.for)}</p></header>
+    <div class="article-wrap"><article class="prose"><p style="font-size:21px">${esc(g.intro)}</p>${g.sections.map(sec).join('')}
+      <h2>If nothing seems to work</h2><p>The issue is often the routine and technique, not the products. Proper cleansing, the right conditioning, a structured wash day and consistency fix most cases.</p>
+      <div class="close-note">${esc(g.close)}</div></article>
+      <aside class="aside-card"><h3>Start with a proper washday.</h3><p>Our Signature Washday removes buildup, restores moisture and gets your hair responding to products again.</p><a class="btn btn-pink" href="salon.html" style="width:100%">Book a Signature Washday</a><a class="btn btn-ghost" href="regimen.html" style="width:100%;margin-top:10px;color:#fff">Build your regimen</a></aside></div>`;
+  const ps = PRODUCTS.filter(p => COLLECTIONS[g.concern].test(p)).sort((x, y) => y.inStock - x.inStock).slice(0, 4);
+  $('#guide-products').innerHTML = ps.map(card).join('');
+  $('#guide-shop').href = `shop.html?c=${g.concern}`;
+  $('#guide-more').innerHTML = ADVICE.filter(x => x !== g).slice(0, 3).map(guideCard).join('');
+}
+function regimen(){ quiz(); howReveal(); }
+
 /* ---------- salon ---------- */
 function salon(){
   $('#services').innerHTML = SERVICES.map(g => `<div class="svc-group"><h2>${g.group}</h2>${g.items.map(([t,d,p,dur]) => `
@@ -505,5 +592,5 @@ function salon(){
 
 document.addEventListener('DOMContentLoaded', () => {
   chrome();
-  ({ home, shop, product, salon, about })[document.body.dataset.page]?.();
+  ({ home, shop, product, salon, about, brands, faq, contact, advice, guide, regimen })[document.body.dataset.page]?.();
 });
