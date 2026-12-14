@@ -121,7 +121,7 @@ h3{font-family:var(--display);font-variation-settings:'SOFT' 100;font-weight:500
 
 /* marquee */
 .ticker{background:var(--pink);color:#fff;overflow:hidden;white-space:nowrap;padding:14px 0;font-family:var(--display);font-size:22px;font-style:italic}
-.ticker div{display:inline-block;animation:slide 38s linear infinite}
+.ticker div{display:inline-flex;animation:slide 38s linear infinite}
 .ticker span{margin:0 28px}
 .ticker span::after{content:'✺';margin-left:56px;font-style:normal;color:var(--petal)}
 @keyframes slide{to{transform:translateX(-50%)}}
@@ -553,3 +553,5 @@ body.mnav-open{overflow:hidden}
 .nav .mega-promo{padding:0}
 .hdr .mega .mega-in{display:grid;grid-template-columns:repeat(5,1fr) 1.3fr;height:auto;gap:28px;align-items:start}
 .nav .mega a.mega-h{padding:0}
+.hdr .mega .mega-in.mega-about{grid-template-columns:1fr 1fr 1.3fr 1.3fr 1.3fr}
+.mega-about .mega-promo{min-height:240px}

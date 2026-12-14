@@ -58,10 +58,13 @@ function chrome(){
       <div class="mega-col"><span class="mega-h">More</span><ul>${col('More')}</ul></div>
       <a class="mega-promo" href="regimen.html"><img src="${IMG.yellow}" alt=""><span><b>Build your regimen</b>Four questions, a full washday.</span></a>
     </div></div>`;
-  const aboutMenu = `<div class="drop" id="menu-about" role="region" aria-label="About menu">
-      <div><span class="mega-h">Lurk</span><ul><li><a href="about.html">Our story</a></li><li><a href="founder.html">Our founder</a></li><li><a href="our-brands.html">Our brands</a></li></ul></div>
-      <div><span class="mega-h">Interact</span><ul><li><a href="visit.html">Visit us</a></li><li><a href="faq.html">Ask us</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
-    </div>`;
+  const aboutMenu = `<div class="mega" id="menu-about" role="region" aria-label="About menu"><div class="wrap mega-in mega-about">
+      <div class="mega-col"><span class="mega-h">Lurk</span><ul><li><a href="about.html">Our story</a></li><li><a href="founder.html">Our founder</a></li><li><a href="our-brands.html">Our brands</a></li></ul></div>
+      <div class="mega-col"><span class="mega-h">Interact</span><ul><li><a href="visit.html">Visit us</a></li><li><a href="faq.html">Ask us</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
+      <a class="mega-promo" href="about.html"><img src="${IMG.lime}" alt=""><span><b>Our story</b>Watch the film, one minute.</span></a>
+      <a class="mega-promo" href="founder.html"><img src="https://cdn.shopify.com/s/files/1/0300/7433/9427/files/H__Meet_Nibi_400-2.png?v=1601972575" alt="" style="object-position:center 15%"><span><b>Meet Nibi</b>Our founder and Chief Hair Obsessive.</span></a>
+      <a class="mega-promo" href="visit.html"><img src="${IMG.orange}" alt=""><span><b>Visit us</b>Store and salon in Lekki.</span></a>
+    </div></div>`;
   const cur = k => k === sect ? 'aria-current="page"' : '';
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="concept">A concept redesign of kinkyapothecary.com by Ifedubem Ezike. To buy, visit the <a href="https://www.kinkyapothecary.com/" target="_blank" rel="noopener">official store</a>.</div>
@@ -71,7 +74,7 @@ function chrome(){
     <nav class="nav" aria-label="Main"><ul>
       <li><a href="index.html" ${cur('home')}>Home</a></li>
       <li class="has-menu"><a href="shop.html" ${cur('shop')}>Shop</a><button class="sub-btn" aria-expanded="false" aria-controls="menu-shop" aria-label="Show shop menu">${chev}</button>${shopMenu}</li>
-      <li class="has-menu has-drop"><a href="about.html" ${cur('about')}>About</a><button class="sub-btn" aria-expanded="false" aria-controls="menu-about" aria-label="Show about menu">${chev}</button>${aboutMenu}</li>
+      <li class="has-menu"><a href="about.html" ${cur('about')}>About</a><button class="sub-btn" aria-expanded="false" aria-controls="menu-about" aria-label="Show about menu">${chev}</button>${aboutMenu}</li>
       <li><a href="salon.html" ${cur('salon')}>Salon services</a></li>
       <li><a href="hair-advice.html" ${cur('advice')}>Hair advice</a></li>
       <li><a href="regimen.html" ${cur('regimen')}>Build your regimen</a></li>
@@ -529,7 +532,7 @@ function about(){
   const pause = () => { playing = false; cancelAnimationFrame(raf); film.classList.add('paused');
     $('#film-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#film-toggle').setAttribute('aria-label', 'Play'); };
   const toggle = () => playing ? pause() : play();
-  $('#film-big').onclick = () => { play(); film.focus(); };
+  $('#film-big').onclick = () => { play(); $('#film-toggle').focus({ preventScroll: true }); };
   $('#film-toggle').onclick = toggle;
   $('#film-stage').onclick = toggle;
   chaps.forEach(c => c.onclick = () => { t = +c.dataset.i * SCENE + 1; cur = -1; paint(); if (!playing) play(); });
