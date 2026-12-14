@@ -238,8 +238,8 @@ function heroFilm(){
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(src, (c.cx - sw / 2) * srcScale, (c.cy - sh / 2) * srcScale, sw * srcScale, sh * srcScale, 0, 0, canvas.width, canvas.height);
   };
-  const loop = now => {
-    const t = (now - t0) / 1000;
+  const loop = () => {
+    const t = (performance.now() - t0) / 1000;
     if (t < dur) { const p = ease(t / dur); state = { cx: from.cx + (to.cx - from.cx) * p, cy: from.cy + (to.cy - from.cy) * p, k: Math.exp(Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * p) }; }
     else { const q = Math.min(1, (t - dur) / hold); state = { cx: to.cx, cy: to.cy, k: to.k * (1 + .035 * ease(q)) }; }
     draw(state);
@@ -468,7 +468,7 @@ function about(){
     chaps.forEach((c, n) => c.firstElementChild.style.width = (n < i ? 100 : n > i ? 0 : (t - i * SCENE) / SCENE * 100) + '%');
     $('#film-time').textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
   };
-  const tick = now => { if (!playing) return; t += now - last; last = now;
+  const tick = () => { if (!playing) return; const now = performance.now(); t += now - last; last = now;
     if (t >= TOTAL) { t = TOTAL; paint(); pause(); film.classList.add('ended'); $('#film-big span').innerHTML = 'Watch again'; return; }
     paint(); raf = requestAnimationFrame(tick); };
   const play = () => { if (t >= TOTAL) t = 0; playing = true; film.classList.add('playing'); film.classList.remove('paused', 'ended');
