@@ -84,7 +84,7 @@ const PRODUCTS = RAW.map(([handle,title,brand,ritual,price,inStock,img,desc]) =>
   handle,title,brand,ritual,price,inStock:!!inStock,img:CDN+img,desc
 }));
 
-const BESTSELLERS = ['whipped-batter','aloe-water-elixir','jbco-extra-dark','curl-maker','honey-miracle-mask','rosemary-mint-oil','coconut-cowash','detangler-brush'];
+const BESTSELLERS = ['aloe-water-elixir','curl-maker','honey-miracle-mask','rosemary-mint-oil','coconut-cowash','detangler-brush','whipped-batter','jbco-extra-dark'];
 
 const SERVICES = [
   { group:'Signature Washday', items:[
@@ -138,4 +138,27 @@ const HERO_LOOKS = [
   { fx:.584, fy:.345, name:'Sleek and stretched', shop:['wax-stick','smooth-hold-edge'] },
   { fx:.630, fy:.395, name:'Blown out volume', shop:['rosemary-mint-oil','green-tea-leave-in'] },
   { fx:.704, fy:.28, name:'Short, rounded afro', shop:['mousse-def','aloe-water-elixir'] }
+];
+
+const ICON_CDN = 'https://cdn.shopify.com/s/files/1/0300/7433/9427/files/';
+const WHY_US = [
+  ['new_icon-4.png','By us, for us','Created by a black woman for the issues black women face. We have been there ourselves.'],
+  ['new_icon-2.png','Good, clean products','A curation of top quality, clean products only. Every brand is vetted.'],
+  ['new_icon-3.png','Personalisation','Hair is almost as unique as a fingerprint, so we find a solution just for you.'],
+  ['new_icon-6.png','Global shipping','Get your hands on our products wherever you are in the world.'],
+  ['new_icon-8.png','Online consultations','Craving the personal touch? Talk one on one with one of our expert advisers.'],
+  ['new_icon-1.png','Data driven','Haircare experts, formulating chemists and our testing team, plus ten years of community insight.'],
+  ['new_icon-5.png','Backed by science','Our recommendations follow your hair\'s properties, not guesswork.'],
+  ['new_icon-9.png','More than hair','Skincare, bath and body, kids\' and men\'s products too.'],
+  ['new_icon-10.png','Convenience','Same day delivery in some locations, and faster delivery everywhere else.'],
+  ['new_icon-7.png','Doing good','We support organisations working to make the world a better place.']
+];
+const REVIEWS = [
+  ['Obsessed with this! Absolutely in love with this Whipped Batter (I used to think it was spelt "butter" lol). It smells so yummy. It has a very nice consistency too.','Annia','14 June 2016','#F7B6D2'],
+  ['I was lucky enough to get a free online consultation with Kinky Apothecary and I was very impressed. They were super knowledgeable about hair and gave me useful suggestions and tips that have done wonders for the condition of my hair!','Funmi S','2 June 2020','#D3E36A'],
+  ['Fantastic range of products, great source of advice and fast delivery! Super happy customer. My curls thank you!','Fiona H','13 August 2020','#FFC24D'],
+  ['Big fan. Great products, great service, cool brand. My beard and hair are always happy, especially post Kinky shea butter.','Papa O','27 August 2020','#CFB0DD'],
+  ['Great products, professional service and quick delivery. I continue to be a satisfied customer!','Kofo O','17 July 2020','#FF8A5C'],
+  ['Is the Whipped Batter ever coming back? I have been checking for ages! Really love it and it has been a hard long year without it!','Zika C','5 September 2019','#A9E3C4'],
+  ['KA Whipped Batter is the best and only Whipped Batter worth using. Awesome all round!','Kemi O','14 December 2016','#BFD0F2']
 ];

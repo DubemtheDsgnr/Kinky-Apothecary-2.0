@@ -177,6 +177,7 @@ function home(){
   heroFilm();
   heroMotion();
   howReveal();
+  reveal('#why');
   const steps = Object.entries(RITUALS).filter(([,r]) => r.step);
   $('#ritual-track').innerHTML = steps.map(([k,r]) => {
     const ps = PRODUCTS.filter(p => p.ritual === k && p.inStock).slice(0,3);
@@ -186,6 +187,9 @@ function home(){
       <span class="go">Shop ${r.name.toLowerCase()} (${PRODUCTS.filter(p=>p.ritual===k).length})</span></a>`;
   }).join('');
   $('#best').innerHTML = BESTSELLERS.map(byHandle).map(card).join('');
+  $('#why-grid').innerHTML = WHY_US.map(([ic, t, d], i) => `<li style="--i:${i}"><img src="${ICON_CDN + ic}" alt="" loading="lazy"><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
+  const revCard = ([q, n, dt, c]) => `<figure class="rev" style="--sc:${c}"><blockquote>${esc(q)}</blockquote><figcaption><b>${esc(n)}</b><span>${dt}</span></figcaption></figure>`;
+  $('#rev-track').innerHTML = `<div class="rev-row">${REVIEWS.map(revCard).join('')}</div><div class="rev-row" aria-hidden="true">${REVIEWS.map(revCard).join('')}</div>`;
   const brands = [...new Set(PRODUCTS.map(p => p.brand))];
   $('#brands').innerHTML = brands.map(b => `<a href="shop.html?b=${encodeURIComponent(b)}">${esc(b)}</a>`).join('');
   quiz();
@@ -301,6 +305,13 @@ function heroFilm(){
   if (reduce) { $('#reel-icon').setAttribute('d', 'M8 5.5v13l11-6.5z'); $('#reel-toggle').setAttribute('aria-label', 'Play hero film'); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else if (playing && opened) go(cur); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { measure(); state = shotCam(shots[cur]); draw(state); if (playing) go(cur, 0); }, 150); });
+}
+
+function reveal(sel){
+  const el = $(sel); if (!el) return;
+  if (!('IntersectionObserver' in window)) return el.classList.add('in');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect(); } }), { threshold: .2 });
+  io.observe(el);
 }
 
 function howReveal(){
