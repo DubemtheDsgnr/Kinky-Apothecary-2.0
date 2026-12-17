@@ -21,13 +21,13 @@
   </div></div>
   <div class="wrap">
     <div id="banner"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px">
+    <div class="filters">
       <span class="result-count" id="count" aria-live="polite"></span>
-      <div class="tools-right" style="flex-wrap:wrap">
-        <label class="sr" for="search">Search products</label><input class="field" id="search" type="search" placeholder="Search products">
-        <label class="sr" for="brand">Brand</label><select class="field" id="brand"></select>
-        <label class="sr" for="sort">Sort</label><select class="field" id="sort"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="stock"> In stock only</label>
+      <div class="tools-right">
+        <label class="sr" for="search">Search products</label><input class="field f-search" id="search" type="search" placeholder="Search products">
+        <label class="sr" for="brand">Brand</label><select class="field" id="brand" data-select></select>
+        <label class="sr" for="sort">Sort by</label><select class="field" id="sort" data-select><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select>
+        <label class="check"><input type="checkbox" id="stock"> In stock only</label>
       </div>
     </div>
     <div class="grid" id="results" style="padding-bottom:120px"></div>

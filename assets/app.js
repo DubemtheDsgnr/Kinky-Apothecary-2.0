@@ -120,7 +120,7 @@ function chrome(){
   fetch('assets/logo.svg').then(r => r.text()).then(svg => $$('[data-logo]').forEach(el => el.innerHTML = svg));
 
   const mb = $('.menu-btn'), mn = $('#mnav');
-  mb.onclick = () => { const open = mn.hidden; mn.hidden = !open; mb.setAttribute('aria-expanded', open); document.body.classList.toggle('mnav-open', open); };
+  mb.onclick = () => { const open = mn.hidden; mn.style.paddingTop = $('.hdr').getBoundingClientRect().bottom + 20 + 'px'; mn.hidden = !open; mb.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); mb.innerHTML = open ? ICON.x : ICON.menu; mb.setAttribute('aria-expanded', open); document.body.classList.toggle('mnav-open', open); };
   const closeMenus = except => $$('.has-menu').forEach(li => { if (li !== except) { li.classList.remove('open'); $('.sub-btn', li).setAttribute('aria-expanded', 'false'); } });
   $$('.sub-btn').forEach(b => b.onclick = e => { const li = b.parentElement; const o = !li.classList.contains('open'); closeMenus(li); li.classList.toggle('open', o); b.setAttribute('aria-expanded', o); });
   document.addEventListener('click', e => { if (!e.target.closest('.has-menu')) closeMenus(); });
@@ -423,6 +423,39 @@ function quiz(){
   draw();
 }
 
+/* ---------- dropdowns: the open list lines up with its button ---------- */
+function dropdown(sel){
+  const label = $(`label[for="${sel.id}"]`).textContent, id = sel.id + '-list';
+  const box = document.createElement('div'); box.className = 'dd';
+  sel.replaceWith(box);
+  box.innerHTML = `<button type="button" class="field dd-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}" aria-label="${label}"><span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="dd-list" id="${id}" role="listbox" aria-label="${label}"></ul>`;
+  sel.hidden = true; box.append(sel);
+  const btn = $('.dd-btn', box), list = $('.dd-list', box);
+  let at = 0, typed = '', timer;
+  list.innerHTML = [...sel.options].map((o, i) => `<li role="option" id="${id}-${i}" data-i="${i}">${esc(o.textContent)}</li>`).join('');
+  const items = [...list.children];
+  const sync = () => { $('span', btn).textContent = sel.options[sel.selectedIndex].textContent; btn.setAttribute('aria-label', `${label}: ${$('span', btn).textContent}`); items.forEach((li, i) => li.setAttribute('aria-selected', i === sel.selectedIndex)); };
+  const move = i => { at = Math.max(0, Math.min(items.length - 1, i)); items.forEach((li, n) => li.classList.toggle('at', n === at)); btn.setAttribute('aria-activedescendant', items[at].id);
+    const li = items[at]; if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop - 6; else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight + 6; };
+  const open = on => { box.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); if (on) move(sel.selectedIndex); else btn.removeAttribute('aria-activedescendant'); };
+  const pick = i => { open(false); if (i !== sel.selectedIndex) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); } sync(); };
+  btn.onclick = () => open(!box.classList.contains('open'));
+  list.onmousedown = e => e.preventDefault();
+  list.onclick = e => { const li = e.target.closest('li'); if (li) pick(+li.dataset.i); };
+  list.onmousemove = e => { const li = e.target.closest('li'); if (li && +li.dataset.i !== at) move(+li.dataset.i); };
+  btn.onblur = () => open(false);
+  btn.onkeydown = e => {
+    const on = box.classList.contains('open'), k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); on ? move(at + (k === 'ArrowDown' ? 1 : -1)) : open(true); }
+    else if (on && (k === 'Home' || k === 'End')) { e.preventDefault(); move(k === 'Home' ? 0 : items.length - 1); }
+    else if (on && (k === 'Enter' || k === ' ')) { e.preventDefault(); pick(at); }
+    else if (on && k === 'Escape') { e.stopPropagation(); open(false); }
+    else if (k.length === 1 && k !== ' ' && !e.ctrlKey && !e.metaKey) { if (!on) open(true); clearTimeout(timer); typed += k.toLowerCase(); timer = setTimeout(() => typed = '', 600); const i = items.findIndex(li => li.textContent.toLowerCase().startsWith(typed)); if (i > -1) move(i); }
+  };
+  sync();
+  return sync;
+}
+
 /* ---------- shop ---------- */
 function shop(){
   const q = new URLSearchParams(location.search);
@@ -432,8 +465,11 @@ function shop(){
   $('#chips').innerHTML = `<button class="chip" data-r="all">Everything</button>` + Object.entries(RITUALS).map(([k,r]) => `<button class="chip" data-r="${k}" style="--sc:${r.color}"><i></i>${r.step ? r.step + '. ' : ''}${r.name}</button>`).join('');
   const brands = [...new Set(PRODUCTS.map(p => p.brand))].sort();
   $('#brand').innerHTML = `<option value="">All brands</option>` + brands.map(b => `<option ${b===state.b?'selected':''}>${esc(b)}</option>`).join('');
+  const syncs = $$('[data-select]').map(dropdown), chips = $('#chips');
   const draw = () => {
+    syncs.forEach(f => f());
     $$('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.r === state.r));
+    const on = $('.chip[aria-pressed=true]'); if (on) chips.scrollLeft = on.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
     const C = COLLECTIONS[state.c];
     let list = PRODUCTS.filter(p => (state.r === 'all' || p.ritual === state.r) && (!C || C.test(p)) && (!state.b || p.brand === state.b) && (!state.stock || p.inStock)
       && (!state.text || (p.title + ' ' + p.brand + ' ' + p.desc).toLowerCase().includes(state.text)));
