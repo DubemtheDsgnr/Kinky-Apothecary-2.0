@@ -86,23 +86,25 @@ const PRODUCTS = RAW.map(([handle,title,brand,ritual,price,inStock,img,desc]) =>
 
 const BESTSELLERS = ['aloe-water-elixir','curl-maker','honey-miracle-mask','rosemary-mint-oil','coconut-cowash','detangler-brush','whipped-batter','jbco-extra-dark'];
 
+/* [service, description, price ₦, time, picture]. Pictures live in assets/salon/.
+   To use a real photo, add it there and write its full name, such as 'washday.jpg' */
 const SERVICES = [
   { group:'Signature Washday', items:[
-    ['Signature Washday (Standard)','Cleanse, treatment and quick style, the KA way.',35000,'2 to 3 hrs'],
-    ["Signature Washday (Wash 'n Curl Set)",'Full washday finished with a defined curl set.',35000,'2 to 3 hrs'],
-    ['Signature Washday (Kids)','The full ritual, sized for little heads.',20000,'1.5 hrs']]},
+    ['Signature Washday (Standard)','Cleanse, treatment and quick style, the KA way.',35000,'2 to 3 hrs','washday'],
+    ["Signature Washday (Wash 'n Curl Set)",'Full washday finished with a defined curl set.',35000,'2 to 3 hrs','curl-set'],
+    ['Signature Washday (Kids)','The full ritual, sized for little heads.',20000,'1.5 hrs','kids-washday']]},
   { group:'Braids', items:[
-    ['Braids Only (bra strap length or shorter)','Styling without a washday.',28000,'3 to 4 hrs'],
-    ['Braids Only (longer than bra strap)','Styling without a washday.',35000,'4 to 5 hrs'],
-    ['Washday Braid Add on (bra strap or shorter)','Book with a Signature Washday.',18000,'+2 hrs']]},
+    ['Braids Only (bra strap length or shorter)','Styling without a washday.',28000,'3 to 4 hrs','braids'],
+    ['Braids Only (longer than bra strap)','Styling without a washday.',35000,'4 to 5 hrs','long-braids'],
+    ['Washday Braid Add on (bra strap or shorter)','Book with a Signature Washday.',18000,'+2 hrs','braid-addon']]},
   { group:'Dry styling', items:[
-    ['Quick Style Only','A fresh style, no wash.',25000,'1 hr'],
-    ['Quick Style Only (Kids)','A fresh style, no wash.',17500,'45 min']]},
+    ['Quick Style Only','A fresh style, no wash.',25000,'1 hr','quick-style'],
+    ['Quick Style Only (Kids)','A fresh style, no wash.',17500,'45 min','kids-quick-style']]},
   { group:'Add ons', items:[
-    ['Trim','Shape and healthy ends.',15000,'30 min'],
-    ['Intricate Style Upgrade (no extensions)','For detailed styling.',10000,'+45 min'],
-    ['Takedown (Basic)','Gentle removal of your existing style.',5000,'30 min'],
-    ['Takedown (Detailed)','For longer or more involved styles.',7500,'1 hr']]}
+    ['Trim','Shape and healthy ends.',15000,'30 min','trim'],
+    ['Intricate Style Upgrade (no extensions)','For detailed styling.',10000,'+45 min','intricate-style'],
+    ['Takedown (Basic)','Gentle removal of your existing style.',5000,'30 min','takedown'],
+    ['Takedown (Detailed)','For longer or more involved styles.',7500,'1 hr','takedown-detailed']]}
 ];
 
 const IMG = {
